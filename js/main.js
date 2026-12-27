@@ -2,7 +2,7 @@ import { looksConfigured, loadError, isConfigured, supabase } from './lib/supaba
 import { rpc } from './lib/api.js';
 import { escapeHtml } from './lib/dom.js';
 import { renderConfigScreen, renderLogin, renderNoAccess } from './app/auth.js';
-import { renderShell } from './app/shell.js';
+import { renderShell, initTheme } from './app/shell.js';
 import { startRouter } from './app/router.js';
 
 function buildAccess(raw) {
@@ -30,6 +30,7 @@ function renderFatal(app, title, message, actionLabel, action) {
 }
 
 async function boot() {
+  initTheme();
   const app = document.getElementById('app');
   if (!looksConfigured || loadError || !isConfigured || !supabase) {
     renderConfigScreen(app);

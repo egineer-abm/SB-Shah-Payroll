@@ -58,12 +58,12 @@ async function renderRoute() {
   }
   if (!matched) {
     setTopbarTitle('Not found');
-    document.title = 'Not found · SB Shah Payroll';
+    document.title = 'Not found | SB Shah Payroll';
     view.innerHTML = emptyState('Page not found', 'Check the address or use the navigation menu.');
     return;
   }
   setTopbarTitle(matched.title);
-  document.title = `${matched.title} · SB Shah Payroll`;
+  document.title = `${matched.title} | SB Shah Payroll`;
   if (matched.perms && !context.access.canAny(...matched.perms)) {
     view.innerHTML = emptyState('Access denied', 'Your role does not have permission for this page.');
     return;

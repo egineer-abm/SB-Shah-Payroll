@@ -23,7 +23,7 @@ async function loadAccounts() {
 function accountOptions(accounts) {
   return accounts.map((account) => ({
     value: account.id,
-    label: `${account.name} · ${money(account.balance)}`,
+    label: `${account.name}, ${money(account.balance)}`,
   }));
 }
 
@@ -34,7 +34,7 @@ function openAdvanceModal(ctx, employees, accounts, preselect, reload) {
       <div class="field span-2">
         <label for="adv-employee">Employee <span class="req">*</span></label>
         <select class="select" id="adv-employee" name="employee_id" required>
-          ${optionsHtml(eligible.map((employee) => ({ value: employee.id, label: `${employee.employee_code} · ${employee.full_name}` })), preselect, 'Select employee')}
+          ${optionsHtml(eligible.map((employee) => ({ value: employee.id, label: `${employee.employee_code}, ${employee.full_name}` })), preselect, 'Select employee')}
         </select>
       </div>
       <div class="field"><label for="adv-date">Advance date <span class="req">*</span></label><input class="input" id="adv-date" name="advance_date" type="date" value="${escapeHtml(todayKarachi())}" max="${escapeHtml(todayKarachi())}" required></div>
@@ -227,14 +227,14 @@ export async function renderAdvanceDetail(container, params, query, ctx) {
   }).join('');
 
   container.innerHTML = `
-    <a class="crumb" href="#/advances">&larr; All advances</a>
+    <a class="crumb" href="#/advances">All advances</a>
     <div class="page-head">
       <div>
         <div class="row" style="gap:10px; margin-bottom:4px">
           <h1><span class="code">${escapeHtml(advance.advance_no)}</span></h1>
           ${statusBadge(advance.status)}
         </div>
-        <p class="page-sub">${escapeHtml(advance.employees?.full_name || 'Employee')} · <a class="link" href="#/employees/${escapeHtml(advance.employee_id)}">${escapeHtml(advance.employees?.employee_code || 'Profile')}</a></p>
+        <p class="page-sub">${escapeHtml(advance.employees?.full_name || 'Employee')}, <a class="link" href="#/employees/${escapeHtml(advance.employee_id)}">${escapeHtml(advance.employees?.employee_code || 'Profile')}</a></p>
       </div>
       <div class="page-actions">
         ${canRepay && advance.status !== 'voided' && outstanding > 0 ? '<button type="button" class="btn btn-primary" id="record-repayment">Record direct repayment</button>' : ''}

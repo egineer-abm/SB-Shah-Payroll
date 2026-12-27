@@ -2,6 +2,9 @@ import { escapeHtml, toast } from '../lib/dom.js';
 import { rpc } from '../lib/api.js';
 import { supabase, loadError } from '../lib/supabase.js';
 
+const moonIcon = '<svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 018.5 4 8.5 8.5 0 1020 15.5z"/></svg>';
+const sunIcon = '<svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+
 function brandBlock() {
   return `
     <section class="auth-brand">
@@ -19,10 +22,10 @@ function brandBlock() {
         <p>Register employees, set salary, run the monthly payroll, and record payments with a full audit trail.</p>
       </div>
       <ul class="auth-facts">
-        <li>Employees and salary history</li>
-        <li>Advances and monthly payroll runs</li>
-        <li>Payments, payslips and reports</li>
-        <li>PKR · Asia/Karachi time</li>
+        <li><svg class="auth-fact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Employees and salary history</li>
+        <li><svg class="auth-fact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Advances and monthly payroll runs</li>
+        <li><svg class="auth-fact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Payments, payslips and reports</li>
+        <li><svg class="auth-fact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>PKR and Asia/Karachi time</li>
       </ul>
     </section>`;
 }
@@ -31,9 +34,9 @@ export function renderConfigScreen(container) {
   container.innerHTML = `
     <div class="setup-screen">
       <div class="setup-card">
-        <div class="brand" style="padding:0; margin-bottom:16px; color:var(--color-ink)">
-          <img src="assets/logo-mark.png" alt="SB Shah logo" style="width:44px;height:44px;object-fit:contain;border-radius:50%">
-          <div><div class="brand-name">SB Shah Payroll</div><div class="brand-sub" style="color:var(--color-muted)">Secure setup</div></div>
+        <div class="brand">
+          <img src="assets/logo-mark.png" alt="SB Shah logo">
+          <div><div class="brand-name">SB Shah Payroll</div><div class="brand-sub">Secure setup</div></div>
         </div>
         <h1>Connect your Supabase project</h1>
         <p class="small muted">${escapeHtml(loadError || 'The app needs the project URL and publishable key before it can sign in.')}</p>
@@ -54,8 +57,9 @@ export function renderLogin(container) {
     <div class="auth-screen">
       ${brandBlock()}
       <section class="auth-panel">
+        <button type="button" class="icon-btn theme-toggle auth-theme-toggle" id="auth-theme-toggle" aria-label="Switch to dark theme" title="Switch to dark theme">${moonIcon}${sunIcon}</button>
         <div class="auth-card">
-          <div class="auth-logo-mobile brand" style="padding:0; margin-bottom:18px">
+          <div class="auth-logo-mobile brand">
             <img src="assets/logo-mark.png" alt="SB Shah logo">
             <div><div class="brand-name">SB Shah Payroll</div></div>
           </div>
@@ -109,6 +113,24 @@ export function renderLogin(container) {
   const title = container.querySelector('#auth-title');
   const hint = container.querySelector('#auth-hint');
   let mode = 'signin';
+
+  const themeButton = container.querySelector('#auth-theme-toggle');
+  const syncThemeButton = () => {
+    const label = document.documentElement.dataset.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+    themeButton.setAttribute('aria-label', label);
+    themeButton.setAttribute('title', label);
+  };
+  syncThemeButton();
+  themeButton.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem('sb-payroll-theme', next);
+    } catch {
+      // The theme still applies for this session when storage is blocked.
+    }
+    syncThemeButton();
+  });
 
   switchButton.addEventListener('click', () => {
     mode = mode === 'signin' ? 'signup' : 'signin';

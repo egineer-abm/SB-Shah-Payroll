@@ -173,7 +173,7 @@ export async function renderEmployeeForm(container, params, query, ctx) {
   const cancelHref = editing ? `#/employees/${employee.id}` : '#/employees';
 
   container.innerHTML = `
-    <a class="crumb" href="${cancelHref}">&larr; ${editing ? 'Back to employee' : 'Back to employees'}</a>
+    <a class="crumb" href="${cancelHref}">${editing ? 'Back to employee' : 'Back to employees'}</a>
     <div class="page-head">
       <div>
         <h1>${editing ? 'Edit employee' : 'Register employee'}</h1>
@@ -360,7 +360,7 @@ function salaryRevisionModal(ctx, employee, components, reload) {
     const defaultValue = percentage ? (component.default_percentage ?? '') : (component.default_amount ?? '');
     return `
       <tr data-component-row="${escapeHtml(component.id)}">
-        <td><div class="cell-main">${escapeHtml(component.name)}</div><div class="cell-sub">${escapeHtml(component.component_type === 'earning' ? 'Earning' : 'Deduction')}${component.is_statutory ? ' · statutory' : ''}</div></td>
+        <td><div class="cell-main">${escapeHtml(component.name)}</div><div class="cell-sub">${escapeHtml(component.component_type === 'earning' ? 'Earning' : 'Deduction')}${component.is_statutory ? ', statutory' : ''}</div></td>
         <td class="num">
           ${percentage
     ? `<input class="input input-sm input-num" style="max-width:110px" data-component="${escapeHtml(component.id)}" data-kind="percentage" type="number" step="0.01" min="0" max="100" value="${escapeHtml(String(defaultValue))}" aria-label="${escapeHtml(component.name)} percentage">`
@@ -576,7 +576,7 @@ export async function renderEmployeeDetail(container, params, query, ctx) {
                 <span>Net before advances <strong>${escapeHtml(money(totals.net))}</strong></span>
               </div>
               ${revision.revision_reason ? `<p class="small muted" style="margin-top:6px">${escapeHtml(revision.revision_reason)}</p>` : ''}
-              <div class="timeline-lines">${totals.lines.map((line) => `<span class="flag">${escapeHtml(line.component_name_snapshot)} · ${escapeHtml(money(line.amount, { currency: false }))}</span>`).join('')}</div>
+              <div class="timeline-lines">${totals.lines.map((line) => `<span class="flag">${escapeHtml(line.component_name_snapshot)}: ${escapeHtml(money(line.amount, { currency: false }))}</span>`).join('')}</div>
             </div>
           </article>`;
   }).join('')}</div>` : emptyState('No salary revision yet', 'Add the effective-dated basic salary and components for this employee.', canManage ? '<button type="button" class="btn btn-primary" id="add-revision-empty">Add salary revision</button>' : '')}
@@ -633,14 +633,14 @@ export async function renderEmployeeDetail(container, params, query, ctx) {
   const tabContent = { overview: overviewHtml, salary: salaryHtml, advances: advancesHtml, payroll: payrollHtml }[tab];
 
   container.innerHTML = `
-    <a class="crumb" href="#/employees">&larr; All employees</a>
+    <a class="crumb" href="#/employees">All employees</a>
     <div class="page-head">
       <div>
         <div class="row" style="gap:10px; margin-bottom:4px">
           <h1>${escapeHtml(employee.full_name)}</h1>
           ${statusBadge(employee.status)}
         </div>
-        <p class="page-sub"><span class="code">${escapeHtml(employee.employee_code)}</span> · ${escapeHtml(employee.designation)} · ${escapeHtml(employee.department)}${employee.site ? ` · ${escapeHtml(employee.site)}` : ''}</p>
+        <p class="page-sub"><span class="code">${escapeHtml(employee.employee_code)}</span>, ${escapeHtml(employee.designation)}, ${escapeHtml(employee.department)}${employee.site ? `, ${escapeHtml(employee.site)}` : ''}</p>
       </div>
       <div class="page-actions">
         ${canManage ? `<a class="btn" href="#/employees/${escapeHtml(employee.id)}/edit">Edit profile</a>` : ''}

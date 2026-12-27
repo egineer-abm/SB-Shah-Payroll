@@ -146,9 +146,11 @@ One person can hold more than one role. Permission checks run in the database, n
 ## 6. The screen layout
 
 - **Left sidebar:** the pages you are allowed to see, grouped as Overview, People, Payroll, Records and System.
-- **Top bar:** your name and role, a **Sign out** button, and (on small screens) a menu button to open the sidebar.
+- **Top bar:** your name and role, a **Sign out** button, a theme button (sun or moon), and (on small screens) a menu button to open the sidebar.
 - **Main area:** the current page. Lists have filters, tables and action buttons.
 - **Notifications:** small messages appear at the bottom when a save succeeds or fails.
+
+Click the **sun or moon** button to switch between the light theme and the dark theme. The button is in the top bar after sign-in, and at the top right of the sign-in screen. The app starts with the theme of your device. Your choice is saved in this browser.
 
 If a menu item is missing, your role does not have that permission. Ask the Admin to add the role.
 

@@ -43,7 +43,7 @@ export async function renderDashboard(container, params, query, ctx) {
       <div class="ledger-hero-main">
         <span class="label">Latest finalized payroll cost</span>
         <span class="figure">${latest ? escapeHtml(money(latest.net_total)) : 'No finalized payroll yet'}</span>
-        <span class="meta">${latest ? `${escapeHtml(latest.name)} · ${escapeHtml(String(latest.employee_count))} employee(s) · period ends ${escapeHtml(formatDate(latest.end_date))}` : 'Finalize a payroll period to record the liability here.'}</span>
+        <span class="meta">${latest ? `${escapeHtml(latest.name)}. ${escapeHtml(String(latest.employee_count))} employee(s). Period ends ${escapeHtml(formatDate(latest.end_date))}.` : 'Finalize a payroll period to record the liability here.'}</span>
       </div>
       <div class="ledger-hero-side">
         <div class="summary-item">
@@ -66,14 +66,14 @@ export async function renderDashboard(container, params, query, ctx) {
     </div>
 
     ${data.pending_approval_count > 0 ? `
-      <div class="inline-note is-warn" style="margin-bottom:18px">
+      <div class="inline-note is-warn note-gap">
         <strong>${escapeHtml(String(data.pending_approval_count))} payroll period(s) waiting for approval</strong> with net payable ${escapeHtml(money(data.pending_approval_net))}.
         <a class="link" href="#/payroll">Open payroll runs</a>
       </div>` : ''}
 
     <section>
-      <div class="row-between" style="margin-bottom:10px">
-        <h2 class="section-title" style="margin:0">Recent payroll periods</h2>
+      <div class="row-between section-head-row">
+        <h2 class="section-title">Recent payroll periods</h2>
         <a class="link small" href="#/payroll">View all periods</a>
       </div>
       ${periods.length ? `

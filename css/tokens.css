@@ -1,51 +1,212 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: Coral (dealt 2/3, seed shah-payroll-management-web-faaa) · posture: restrained · nav: dark board sidebar with module groups · footer: none in app shell · v2.0.0
- * critique: warm paper desk with one cramped ledger table replaced by a calm worksheet and summary strip; coral spent on selected state, focus and settled status.
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: SB Shah brand (design.md, by design) · posture: quiet-ledger · nav: navy sidebar, bright azure current item · footer: none in app shell · redesign: full · v2.0.0
+ * critique: P5 H4 E5 S4 R4 V4 · weakest: V, the brand palette is locked; variety comes from the statement hero, porcelain wells and compact ledger tables instead of more colour.
  */
 :root {
   color-scheme: light;
-  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
-  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.125rem; --text-xl: 1.266rem; --text-2xl: 1.424rem; --text-3xl: 1.602rem;
-  --text-display-s: 1.424rem; --text-display: 1.602rem; --text-section: 1.125rem; --text-title: 1rem; --text-lead: 1rem;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
-  --container: 1440px; --gutter: 32px; --gap-columns: 24px; --section-gap-s: 48px; --section-gap: 64px; --section-gap-l: 96px;
-  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
 
-  --color-paper: oklch(97% 0.006 55);
-  --color-paper-2: oklch(94.5% 0.007 55);
-  --color-paper-3: oklch(91.5% 0.009 55);
-  --color-ink: oklch(21% 0.012 38);
-  --color-ink-2: oklch(29% 0.013 40);
-  --color-muted: oklch(47% 0.013 45);
-  --color-rule: oklch(87% 0.009 55);
-  --color-rule-2: oklch(81% 0.011 55);
-  --color-accent: oklch(74% 0.125 30);
-  --color-accent-ink: oklch(21% 0.012 38);
-  --color-accent-2: oklch(54% 0.165 29);
-  --color-focus: oklch(54% 0.17 30);
-  --color-cotton: oklch(98.8% 0.0045 80);
-  --color-desk: oklch(94.3% 0.008 64);
-  --color-print: oklch(23% 0.012 38);
-  --color-board: oklch(22% 0.011 40);
-  --color-board-2: oklch(28% 0.011 40);
-  --color-board-type: oklch(96.5% 0.006 70);
-  --color-board-muted: oklch(76% 0.01 60);
-  --color-paid: oklch(55.5% 0.15 33);
-  --color-success: oklch(48% 0.12 150);
-  --color-error: oklch(52% 0.19 27);
-  --color-warning: oklch(56% 0.12 70);
-  --color-info: oklch(48% 0.09 245);
+  /* Space and motion scale */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+  --container: 1400px;
+  --gutter: 32px;
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
 
-  --shade: 32% 0.03 50; --lit: 100% 0.005 80; --deep: 7% 0.01 40;
-  --font-display: "General Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-body: var(--font-display);
-  --font-outlier: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  /* Type scale */
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.5rem;
+  --text-display-s: 1.5rem;
+  --text-display: 2rem;
+  --text-section: 1.25rem;
+  --text-title: 1rem;
+  --text-lead: 1.0625rem;
 
-  --radius-card: 8px; --radius-input: 6px; --radius-pill: 999px; --radius-stock: 8px; --rule-hair: 1px;
-  --shadow-card: 0 1px 2px oklch(20% 0.01 35 / 0.05);
-  --edge-stock: inset 0 1px 0 oklch(var(--lit) / 0.9), inset 0 -1px 0 oklch(var(--shade) / 0.07), 0 0 0 0.5px oklch(var(--shade) / 0.22), 0 1px 0 oklch(var(--shade) / 0.12);
-  --cast-stock: 6px 5px 10px -6px oklch(var(--shade) / 0.3);
-  --cast-stock-lift: 12px 10px 18px -8px oklch(var(--shade) / 0.3);
-  --press-groove: inset 1px 1.5px 2px oklch(var(--shade) / 0.16), inset -1px -1px 0 oklch(var(--lit) / 0.9), 0 0 0 0.5px oklch(var(--shade) / 0.2);
-  --tracking-display: -0.025em; --display-weight: 600;
+  /* SB Shah brand palette (from design.md) */
+  --sb-navy-950: #00063C;
+  --sb-navy-900: #001956;
+  --sb-navy-800: #041C64;
+  --sb-royal-700: #002777;
+  --sb-royal-600: #0046C0;
+  --sb-azure-deep: #003597;
+  --sb-azure-500: #0679E8;
+  --sb-azure-400: #04A4FC;
+  --sb-cyan-300: #01B4F5;
+  --sb-gold-200: #FAE58C;
+  --sb-gold-400: #F4AC04;
+  --sb-gold-500: #E99D01;
+  --sb-gold-600: #D48404;
+  --sb-gold-700: #C47404;
+  --sb-gold-900: #9D5600;
+  --sb-white: #FFFFFF;
+  --sb-silver-100: #E6EBF3;
+  --sb-silver-200: #DBE2EE;
+  --sb-silver-400: #BCB8B4;
+  --sb-ink-950: #050503;
+
+  /* Typography */
+  --font-display: "Cinzel", "Playfair Display", Georgia, serif;
+  --font-body: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --font-outlier: var(--font-mono);
+  --display-weight: 600;
+  --tracking-display: 0.02em;
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-input: 8px;
+  --radius-md: 10px;
+  --radius-card: 16px;
+  --radius-pill: 9999px;
+
+  /* Semantic colour (light) */
+  --color-paper: #F3F5F9;
+  --color-paper-2: #EDF1F7;
+  --color-paper-3: #E3E9F3;
+  --color-cotton: #FFFFFF;
+  --color-ink: #001956;
+  --color-ink-2: #002777;
+  --color-muted: #53617F;
+  --color-rule: #DFE5EF;
+  --color-rule-2: #C2CCDC;
+  --color-accent: #E99D01;
+  --color-accent-ink: #050503;
+  --color-accent-2: #8A4D00;
+  --color-focus: #0679E8;
+  --color-field-bg: #FFFFFF;
+  --color-field-border: #7A88A4;
+  --color-check: #002777;
+  --color-action-bg: #002777;
+  --color-action-hover: #0046C0;
+  --color-action-ink: #FFFFFF;
+  --color-action-border: #002777;
+  --color-tab-active: #002777;
+  --color-card-accent: #0679E8;
+  --color-avatar-bg: #002777;
+  --color-status-success: #0B6B3A;
+  --color-status-error: #B3261E;
+  --color-status-warning: #8A4A00;
+  --color-status-info: #003597;
+  --color-status-paid: #8A4D00;
+  --color-success: var(--color-status-success);
+  --color-error: var(--color-status-error);
+  --color-warning: var(--color-status-warning);
+  --color-info: var(--color-status-info);
+  --color-paid: var(--color-status-paid);
+  --color-error-solid: #8F1D14;
+  --color-success-solid: #0B6B3A;
+
+  /* Sidebar and brand surfaces (always dark) */
+  --color-board: #001956;
+  --color-board-2: rgba(255, 255, 255, 0.08);
+  --color-board-type: #FFFFFF;
+  --color-board-muted: #B8C7E0;
+  --color-board-line: rgba(219, 226, 238, 0.14);
+  --color-board-focus: #FAE58C;
+  --color-board-active: #01B4F5;
+  --color-board-active-ink: #00063C;
+
+  /* Print and payslip surfaces (constant in both themes) */
+  --color-print-paper: #FFFFFF;
+  --color-print: #050503;
+  --color-print-2: #001956;
+  --color-print-muted: #4B5A78;
+  --color-print-rule: #D9E1ED;
+  --color-print-rule-2: #B9C5D8;
+
+  /* Brand gradients */
+  --gradient-navy: linear-gradient(155deg, #041C64 0%, #001956 48%, #00063C 100%);
+  --gradient-sidebar: linear-gradient(180deg, #00206B 0%, #00164D 46%, #000B37 100%);
+  --gradient-azure: linear-gradient(180deg, #01B4F5 0%, #04A4FC 40%, #0679E8 75%, #003597 100%);
+  --gradient-gold: linear-gradient(135deg, #FAE58C 0%, #F4AC04 32%, #E99D01 62%, #9D5600 100%);
+  --gradient-chrome: linear-gradient(180deg, #FFFFFF 0%, #E6EBF3 35%, #DBE2EE 70%, #BCB8B4 100%);
+  --gradient-rule: linear-gradient(90deg, #04A4FC 0%, #0679E8 45%, #E99D01 100%);
+  --gradient-page: linear-gradient(180deg, #EAF0F9 0%, #F3F5F9 260px);
+
+  /* Elevation */
+  --shadow-button: 0 1px 2px rgba(0, 25, 86, 0.08);
+  --shadow-card: 0 1px 2px rgba(0, 25, 86, 0.04), 0 12px 24px -18px rgba(0, 25, 86, 0.24);
+  --shadow-lift: 0 1px 2px rgba(0, 25, 86, 0.06), 0 20px 42px -26px rgba(0, 25, 86, 0.4);
+  --shadow-primary: 0 1px 2px rgba(0, 25, 86, 0.22), 0 8px 18px -10px rgba(0, 70, 192, 0.6);
+  --shadow-hero: 0 2px 4px rgba(0, 25, 86, 0.05), 0 26px 52px -32px rgba(0, 25, 86, 0.46);
+  --shadow-toast: 0 14px 28px -14px rgba(0, 6, 60, 0.55);
+  --shadow-modal: 0 24px 60px -24px rgba(0, 6, 60, 0.55);
+  --shadow-logo: 0 6px 14px -6px rgba(0, 6, 60, 0.5);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-paper: #00072E;
+  --color-paper-2: #001340;
+  --color-paper-3: #051C5B;
+  --color-cotton: #041854;
+  --color-ink: #FFFFFF;
+  --color-ink-2: #D9E3F7;
+  --color-muted: #A5B5D3;
+  --color-rule: rgba(170, 196, 255, 0.15);
+  --color-rule-2: rgba(170, 196, 255, 0.28);
+  --color-accent: #F4AC04;
+  --color-accent-ink: #001956;
+  --color-accent-2: #FAE58C;
+  --color-focus: #FAE58C;
+  --color-field-bg: #001340;
+  --color-field-border: #7F92B8;
+  --color-check: #01B4F5;
+  --color-action-bg: #01B4F5;
+  --color-action-hover: #04A4FC;
+  --color-action-ink: #00063C;
+  --color-action-border: #01B4F5;
+  --color-tab-active: #01B4F5;
+  --color-card-accent: #01B4F5;
+  --color-avatar-bg: #0046C0;
+  --color-status-success: #7EE2A8;
+  --color-status-error: #FFA198;
+  --color-status-warning: #FFD166;
+  --color-status-info: #8FD3FF;
+  --color-status-paid: #FAE58C;
+  --color-success: var(--color-status-success);
+  --color-error: var(--color-status-error);
+  --color-warning: var(--color-status-warning);
+  --color-info: var(--color-status-info);
+  --color-paid: var(--color-status-paid);
+  --color-board-active: #01B4F5;
+  --color-board-active-ink: #00063C;
+  --gradient-sidebar: linear-gradient(180deg, #041C64 0%, #001140 54%, #00072E 100%);
+  --gradient-rule: linear-gradient(90deg, #04A4FC 0%, #0679E8 48%, #F4AC04 100%);
+  --gradient-page: linear-gradient(180deg, #00164D 0%, #000A34 260px);
+  --shadow-button: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.22), 0 12px 24px -18px rgba(0, 0, 0, 0.55);
+  --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.3), 0 20px 42px -26px rgba(0, 0, 0, 0.7);
+  --shadow-primary: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 18px -10px rgba(1, 180, 245, 0.55);
+  --shadow-hero: 0 2px 4px rgba(0, 0, 0, 0.25), 0 26px 52px -32px rgba(0, 0, 0, 0.8);
+  --shadow-toast: 0 14px 28px -14px rgba(0, 0, 0, 0.7);
+  --shadow-modal: 0 24px 60px -24px rgba(0, 0, 0, 0.8);
+  --shadow-logo: 0 6px 14px -6px rgba(0, 0, 0, 0.65);
 }

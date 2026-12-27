@@ -131,13 +131,13 @@ function openPaymentModal(ctx, item, period, accounts, reload) {
   const outstanding = Number(item.net_payable) - Number(item.total_paid);
   const body = `
     <div class="inline-note">
-      ${escapeHtml(item.employee_name_snapshot)} · ${escapeHtml(item.employee_code_snapshot)} · outstanding <strong>${escapeHtml(money(outstanding))}</strong>
+      ${escapeHtml(item.employee_name_snapshot)}, ${escapeHtml(item.employee_code_snapshot)}, outstanding <strong>${escapeHtml(money(outstanding))}</strong>
     </div>
     <div class="form-grid">
       <div class="field"><label for="pay-amount">Amount (PKR) <span class="req">*</span></label><input class="input input-num" id="pay-amount" name="amount" type="number" step="0.01" min="0.01" max="${escapeHtml(String(outstanding))}" value="${escapeHtml(String(outstanding))}" required></div>
       <div class="field"><label for="pay-date">Payment date <span class="req">*</span></label><input class="input" id="pay-date" name="payment_date" type="date" value="${escapeHtml(todayKarachi())}" required></div>
       <div class="field"><label for="pay-method">Payment method <span class="req">*</span></label><select class="select" id="pay-method" name="payment_method">${optionsHtml(methodOptions, 'cash')}</select></div>
-      <div class="field"><label for="pay-account">Cash or bank account <span class="req">*</span></label><select class="select" id="pay-account" name="cash_account_id" required>${optionsHtml(accounts.map((account) => ({ value: account.id, label: `${account.name} · ${money(account.balance)}` })), '', 'Select account')}</select></div>
+      <div class="field"><label for="pay-account">Cash or bank account <span class="req">*</span></label><select class="select" id="pay-account" name="cash_account_id" required>${optionsHtml(accounts.map((account) => ({ value: account.id, label: `${account.name}, ${money(account.balance)}` })), '', 'Select account')}</select></div>
       <div class="field"><label for="pay-reference">Reference number</label><input class="input" id="pay-reference" name="reference_no" placeholder="Required for cheque or bank transfer"></div>
       <div class="field"><label for="pay-notes">Notes</label><input class="input" id="pay-notes" name="notes"></div>
     </div>
@@ -279,15 +279,15 @@ export async function renderPayrollPeriod(container, params, query, ctx) {
       const outstandingCurrent = outstandingAdvance(advance.amount, allAllocations);
       if (!editableAllocations) {
         return `<div class="allocation-row">
-          <div class="adv-meta"><span class="code">${escapeHtml(advance.advance_no)}</span> · outstanding ${escapeHtml(money(outstandingCurrent))}</div>
+          <div class="adv-meta"><span class="code">${escapeHtml(advance.advance_no)}</span>, outstanding ${escapeHtml(money(outstandingCurrent))}</div>
           <div class="num">${existing ? escapeHtml(money(existing.amount)) : '—'}</div>
         </div>`;
       }
       if (advance.status === 'voided') return '';
       return `<div class="allocation-row">
         <div class="adv-meta">
-          <span class="code">${escapeHtml(advance.advance_no)}</span> · ${escapeHtml(formatDate(advance.advance_date))}<br>
-          <span class="hint">Principal ${escapeHtml(money(advance.amount))} · outstanding ${escapeHtml(money(outstandingCurrent))} · max ${escapeHtml(money(maximum))}</span>
+          <span class="code">${escapeHtml(advance.advance_no)}</span>, ${escapeHtml(formatDate(advance.advance_date))}<br>
+          <span class="hint">Principal ${escapeHtml(money(advance.amount))}, outstanding ${escapeHtml(money(outstandingCurrent))}, max ${escapeHtml(money(maximum))}</span>
         </div>
         <input class="input input-sm input-num" type="number" step="0.01" min="0" max="${escapeHtml(String(maximum))}" placeholder="0.00" value="${existing ? escapeHtml(String(existing.amount)) : ''}" data-alloc-input="${escapeHtml(advance.id)}" aria-label="Allocation for ${escapeHtml(advance.advance_no)}">
         <button type="button" class="btn btn-sm" data-alloc-save="${escapeHtml(advance.id)}">Save</button>
@@ -305,7 +305,7 @@ export async function renderPayrollPeriod(container, params, query, ctx) {
         ${payments.length ? `<ul class="line-list">${payments.map((payment) => `
           <li class="line-row${payment.status === 'voided' ? ' is-voided' : ''}">
             <span>
-              <span class="code">${escapeHtml(payment.payment_no)}</span> · ${escapeHtml(formatDate(payment.payment_date))} · ${escapeHtml(paymentMethodLabel(payment.payment_method))}${payment.reference_no ? ` · ${escapeHtml(payment.reference_no)}` : ''}
+              <span class="code">${escapeHtml(payment.payment_no)}</span>, ${escapeHtml(formatDate(payment.payment_date))}, ${escapeHtml(paymentMethodLabel(payment.payment_method))}${payment.reference_no ? `, ${escapeHtml(payment.reference_no)}` : ''}
               ${payment.status === 'voided' ? '<span class="badge">Voided</span>' : ''}
               <span class="line-amount">${escapeHtml(money(payment.amount))}</span>
             </span>
@@ -317,7 +317,7 @@ export async function renderPayrollPeriod(container, params, query, ctx) {
       <tr class="item-row">
         <td>
           <div class="cell-main">${escapeHtml(item.employee_name_snapshot)}</div>
-          <div class="cell-sub"><span class="code">${escapeHtml(item.employee_code_snapshot)}</span> · ${escapeHtml(item.designation_snapshot)} · ${escapeHtml(item.department_snapshot)}${item.site_snapshot ? ` · ${escapeHtml(item.site_snapshot)}` : ''}</div>
+          <div class="cell-sub"><span class="code">${escapeHtml(item.employee_code_snapshot)}</span>, ${escapeHtml(item.designation_snapshot)}, ${escapeHtml(item.department_snapshot)}${item.site_snapshot ? `, ${escapeHtml(item.site_snapshot)}` : ''}</div>
         </td>
         <td class="num">${escapeHtml(money(item.basic_salary))}</td>
         <td class="num">${escapeHtml(money(item.total_earnings))}</td>
@@ -376,14 +376,14 @@ export async function renderPayrollPeriod(container, params, query, ctx) {
   }).join('');
 
   container.innerHTML = `
-    <a class="crumb" href="#/payroll">&larr; All payroll runs</a>
+    <a class="crumb" href="#/payroll">All payroll runs</a>
     <div class="page-head">
       <div>
         <div class="row" style="gap:10px; margin-bottom:4px">
           <h1>${escapeHtml(period.name)}</h1>
           ${statusBadge(period.status)}
         </div>
-        <p class="page-sub"><span class="code">${escapeHtml(period.period_code)}</span> · ${escapeHtml(formatDate(period.start_date))} to ${escapeHtml(formatDate(period.end_date))}${period.notes ? ` · ${escapeHtml(period.notes)}` : ''}</p>
+        <p class="page-sub"><span class="code">${escapeHtml(period.period_code)}</span>, ${escapeHtml(formatDate(period.start_date))} to ${escapeHtml(formatDate(period.end_date))}${period.notes ? `, ${escapeHtml(period.notes)}` : ''}</p>
       </div>
       <div class="page-actions">${actionButtons.join('')}</div>
     </div>
@@ -468,7 +468,7 @@ export async function renderPayrollPeriod(container, params, query, ctx) {
   container.querySelector('#btn-submit')?.addEventListener('click', () => {
     const body = `
       <div class="inline-note">
-        <strong>${escapeHtml(String(activeItems.length))} employee(s)</strong> · net payable <strong>${escapeHtml(money(totalNet))}</strong>${flaggedItems.length ? ` · ${escapeHtml(String(flaggedItems.length))} flagged item(s)` : ''}${excluded.length ? ` · ${escapeHtml(String(excluded.length))} excluded` : ''}
+        <strong>${escapeHtml(String(activeItems.length))} employee(s)</strong>, net payable <strong>${escapeHtml(money(totalNet))}</strong>${flaggedItems.length ? `, ${escapeHtml(String(flaggedItems.length))} flagged item(s)` : ''}${excluded.length ? `, ${escapeHtml(String(excluded.length))} excluded` : ''}
       </div>
       ${excluded.length ? `<p class="hint">Excluded employees will not be paid in this period. Add a salary revision or fix their status if that is wrong.</p>` : ''}
       <label class="check-row"><input type="checkbox" id="confirm-review" name="confirm_review" required> I reviewed the totals, excluded employees and review flags.</label>

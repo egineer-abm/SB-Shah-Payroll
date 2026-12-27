@@ -13,7 +13,40 @@ const icons = {
   audit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.4-3.2 7.7-8 9-4.8-1.3-8-4.6-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
   settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
   menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  moon: '<svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 018.5 4 8.5 8.5 0 1020 15.5z"/></svg>',
+  sun: '<svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
 };
+
+const THEME_KEY = 'sb-payroll-theme';
+
+function preferredTheme() {
+  try {
+    const stored = localStorage.getItem(THEME_KEY);
+    if (stored === 'dark' || stored === 'light') return stored;
+  } catch {
+    // Storage can be blocked in private windows; fall back to the system setting.
+  }
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+export function initTheme() {
+  const theme = document.documentElement.dataset.theme || preferredTheme();
+  document.documentElement.dataset.theme = theme;
+  return theme;
+}
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // The theme still applies for this session when storage is blocked.
+  }
+}
+
+function themeToggleLabel(theme) {
+  return theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+}
 
 function navGroups(access) {
   const can = access.can;
@@ -70,7 +103,7 @@ export function renderShell(container, access) {
         <div class="sidebar-foot">
           <strong>${escapeHtml(configInfo.companyName || 'SB Shah Construction')}</strong><br>
           Sujawal Head Office<br>
-          PKR · Asia/Karachi time
+          PKR and Asia/Karachi time
         </div>
       </aside>
       <div class="main">
@@ -88,6 +121,7 @@ export function renderShell(container, access) {
               </div>
             </div>
             <button type="button" class="btn btn-sm" id="sign-out">Sign out</button>
+            <button type="button" class="icon-btn theme-toggle" id="theme-toggle" aria-label="Switch to dark theme" title="Switch to dark theme">${icons.moon}${icons.sun}</button>
           </div>
         </header>
         <main class="page" id="view" tabindex="-1"></main>
@@ -112,6 +146,18 @@ export function renderShell(container, access) {
     await supabase.auth.signOut();
     window.location.hash = '';
     window.location.reload();
+  });
+  const themeButton = qs('#theme-toggle', container);
+  const syncThemeButton = () => {
+    const label = themeToggleLabel(document.documentElement.dataset.theme || 'light');
+    themeButton.setAttribute('aria-label', label);
+    themeButton.setAttribute('title', label);
+  };
+  syncThemeButton();
+  themeButton.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    syncThemeButton();
   });
 }
 

@@ -97,7 +97,7 @@ export async function renderReports(container, params, query, ctx) {
       const tableHeadHtml = '<th>Employee</th><th>Code</th><th>Department</th><th class="num">Basic</th><th class="num">Earnings</th><th class="num">Deductions</th><th class="num">Advances</th><th class="num">Net payable</th><th class="num">Paid</th><th class="num">Outstanding</th><th>Payment status</th>';
       const rowsHtml = items.map((item) => `
         <tr>
-          <td><div class="cell-main">${escapeHtml(item.employee_name_snapshot)}</div><div class="cell-sub">${escapeHtml(item.designation_snapshot)}${item.site_snapshot ? ` · ${escapeHtml(item.site_snapshot)}` : ''}</div></td>
+          <td><div class="cell-main">${escapeHtml(item.employee_name_snapshot)}</div><div class="cell-sub">${escapeHtml(item.designation_snapshot)}${item.site_snapshot ? `, ${escapeHtml(item.site_snapshot)}` : ''}</div></td>
           <td><span class="code">${escapeHtml(item.employee_code_snapshot)}</span></td>
           <td>${escapeHtml(item.department_snapshot)}</td>
           <td class="num">${escapeHtml(money(item.basic_salary, { currency: false }))}</td>
@@ -121,7 +121,7 @@ export async function renderReports(container, params, query, ctx) {
         </div>`;
 
       renderTable({
-        title: `Payroll register · ${selected.name} (${selected.period_code})`,
+        title: `Payroll register, ${selected.name} (${selected.period_code})`,
         headers: null,
         tableHeadHtml,
         rowsHtml,
@@ -286,7 +286,7 @@ export async function renderReports(container, params, query, ctx) {
       }, { count: 0, basic: 0, earnings: 0, deductions: 0, advances: 0, net: 0, paid: 0 });
       const outstanding = totals.net - totals.paid;
       renderTable({
-        title: `Payroll cost summary · ${selected.name} (${selected.period_code})`,
+        title: `Payroll cost summary, ${selected.name} (${selected.period_code})`,
         tableHeadHtml: `<th>${groupBy === 'site' ? 'Site or project' : 'Department'}</th><th class="num">Employees</th><th class="num">Basic</th><th class="num">Earnings</th><th class="num">Deductions</th><th class="num">Advances</th><th class="num">Net payable</th><th class="num">Paid</th><th class="num">Outstanding</th>`,
         rowsHtml: groupRows.map((group) => `
           <tr>
@@ -424,7 +424,7 @@ export async function renderReports(container, params, query, ctx) {
         byComponent.set(line.description, round2((byComponent.get(line.description) || 0) + Number(line.amount)));
       }
       renderTable({
-        title: `Statutory deductions · ${selected.name} (${selected.period_code})`,
+        title: `Statutory deductions, ${selected.name} (${selected.period_code})`,
         tableHeadHtml: '<th>Employee</th><th>Code</th><th>Department</th><th>Deduction component</th><th class="num">Amount</th>',
         rowsHtml: lines.map((line) => {
           const item = itemMap.get(line.salary_item_id);
@@ -487,7 +487,7 @@ export async function renderReports(container, params, query, ctx) {
       const closing = round2(opening + inflow - outflow);
       const refLabel = (txn) => humanStatus(txn.reference_type || txn.category || '');
       renderTable({
-        title: `Cash account statement · ${selected.name}`,
+        title: `Cash account statement, ${selected.name}`,
         tableHeadHtml: '<th>Date</th><th>Description</th><th>Category</th><th>Reference</th><th class="num">In</th><th class="num">Out</th><th class="num">Balance</th>',
         rowsHtml: rows.map(({ txn, running: balance }) => `
           <tr>
@@ -565,7 +565,7 @@ export async function renderReports(container, params, query, ctx) {
             <td>${escapeHtml(formatDate(revision.effective_from))}</td>
             <td>${escapeHtml(revision.effective_to ? formatDate(revision.effective_to) : 'Until changed')}</td>
             <td class="num">${escapeHtml(money(basic, { currency: false }))}</td>
-            <td><div class="cell-sub">${escapeHtml(lines.length ? lines.map((line) => `${line.component_name_snapshot} ${money(line.amount, { currency: false })}`).join(' · ') : '—')}</div></td>
+            <td><div class="cell-sub">${escapeHtml(lines.length ? lines.map((line) => `${line.component_name_snapshot} ${money(line.amount, { currency: false })}`).join(', ') : '—')}</div></td>
             <td class="num">${escapeHtml(money(basic + earnings, { currency: false }))}</td>
             <td class="num">${escapeHtml(money(deductions, { currency: false }))}</td>
             <td class="num"><strong>${escapeHtml(money(net, { currency: false }))}</strong></td>
@@ -584,7 +584,7 @@ export async function renderReports(container, params, query, ctx) {
       });
       container.querySelector('#report-filters').innerHTML = `
         <form id="report-revisions-form" class="row" style="gap:8px; align-items:end">
-          <div class="field"><label for="report-employee">Employee</label><select class="select" id="report-employee" name="employee" style="min-width:200px">${optionsHtml(employees.map((employee) => ({ value: employee.id, label: `${employee.employee_code} · ${employee.full_name}` })), employeeId, 'All employees')}</select></div>
+          <div class="field"><label for="report-employee">Employee</label><select class="select" id="report-employee" name="employee" style="min-width:200px">${optionsHtml(employees.map((employee) => ({ value: employee.id, label: `${employee.employee_code}, ${employee.full_name}` })), employeeId, 'All employees')}</select></div>
           <div class="field"><label for="report-from">Effective from</label><input class="input" id="report-from" name="from" type="date" value="${escapeHtml(from)}"></div>
           <div class="field"><label for="report-to">Effective to</label><input class="input" id="report-to" name="to" type="date" value="${escapeHtml(to)}"></div>
           <button class="btn" type="submit">Apply</button>

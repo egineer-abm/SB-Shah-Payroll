@@ -72,7 +72,7 @@ function componentModal(existing, reload) {
 function rolesModal(user, reload) {
   const currentRoles = user.roles || [];
   const body = `
-    <p class="small muted">Account: <strong>${escapeHtml(user.email)}</strong>${user.full_name ? ` · ${escapeHtml(user.full_name)}` : ''}</p>
+    <p class="small muted">Account: <strong>${escapeHtml(user.email)}</strong>${user.full_name ? `, ${escapeHtml(user.full_name)}` : ''}</p>
     <div class="stack" style="gap:8px">
       ${allRoles.map((code) => `<label class="check-row"><input type="checkbox" name="roles" value="${escapeHtml(code)}" ${currentRoles.includes(code) ? 'checked' : ''}> ${escapeHtml(roleLabel(code))}</label>`).join('')}
     </div>

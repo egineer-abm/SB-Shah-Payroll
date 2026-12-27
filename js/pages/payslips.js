@@ -40,7 +40,7 @@ export async function renderPayslipList(container, params, query, ctx) {
         <div class="row-between" style="margin-bottom:8px">
           <div>
             <h2 class="section-title" style="margin:0">${escapeHtml(group.period.name)}</h2>
-            <p class="small muted"><span class="code">${escapeHtml(group.period.period_code)}</span> · period ends ${escapeHtml(formatDate(group.period.end_date))}</p>
+            <p class="small muted"><span class="code">${escapeHtml(group.period.period_code)}</span>, period ends ${escapeHtml(formatDate(group.period.end_date))}</p>
           </div>
           ${statusBadge(group.period.status)}
         </div>
@@ -117,7 +117,7 @@ export async function renderPayslip(container, params, query, ctx) {
 
   container.innerHTML = `
     <div class="payslip-toolbar no-print">
-      <a class="crumb" style="margin:0" href="#/payslips">&larr; All payslips</a>
+      <a class="crumb" style="margin:0" href="#/payslips">All payslips</a>
       <div class="page-actions">
         <button type="button" class="btn" id="regenerate-slip">Regenerate payslip</button>
         <button type="button" class="btn btn-primary" id="print-slip">Print or save PDF</button>
@@ -135,7 +135,7 @@ export async function renderPayslip(container, params, query, ctx) {
         <div class="payslip-title">
           <h1>Salary Slip</h1>
           <p>${escapeHtml(activeSlip?.slip_no || '')}</p>
-          <p>${escapeHtml(period.name || '')} · ${escapeHtml(period.period_code || '')}</p>
+          <p>${escapeHtml(period.name || '')}, ${escapeHtml(period.period_code || '')}</p>
         </div>
       </header>
 
@@ -211,7 +211,7 @@ export async function renderPayslip(container, params, query, ctx) {
 
       <footer class="payslip-foot">
         <span>Computer-generated payslip from SB Shah Payroll. Figures come from the finalized salary item and do not change with later salary revisions.</span>
-        <span>Generated ${escapeHtml(formatDateTime(activeSlip?.generated_at))} · Asia/Karachi</span>
+        <span>Generated ${escapeHtml(formatDateTime(activeSlip?.generated_at))}, Asia/Karachi</span>
       </footer>
     </article>`;
 
