@@ -1,0 +1,12 @@
+{
+  "name": "sb-shah-payroll",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SB Shah payroll management: static HTML, CSS, JS front end with Supabase backend.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check:sql": "python scripts/check-sql.py"
+  }
+}
