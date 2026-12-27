@@ -73,7 +73,6 @@ export function renderShell(container, access) {
           PKR · Asia/Karachi time
         </div>
       </aside>
-      <div class="scrim" id="scrim" hidden></div>
       <div class="main">
         <header class="topbar">
           <div class="topbar-left">
@@ -96,15 +95,16 @@ export function renderShell(container, access) {
     </div>`;
 
   const sidebar = qs('#sidebar', container);
-  const scrim = qs('#scrim', container);
   const toggle = qs('#menu-toggle', container);
+  const main = qs('.main', container);
   const setOpen = (open) => {
     sidebar.classList.toggle('is-open', open);
-    scrim.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
   };
   toggle.addEventListener('click', () => setOpen(!sidebar.classList.contains('is-open')));
-  scrim.addEventListener('click', () => setOpen(false));
+  main.addEventListener('click', (event) => {
+    if (sidebar.classList.contains('is-open') && !toggle.contains(event.target)) setOpen(false);
+  });
   qs('.nav', container).addEventListener('click', (event) => {
     if (event.target.closest('a')) setOpen(false);
   });
