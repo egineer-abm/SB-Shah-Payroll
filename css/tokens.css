@@ -1,5 +1,5 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: SB Shah brand (design.md, by design) · posture: quiet-ledger · nav: navy sidebar, bright azure current item · footer: none in app shell · redesign: full · v2.0.0
- * critique: P5 H4 E5 S4 R4 V4 · weakest: V, the brand palette is locked; variety comes from the statement hero, porcelain wells and compact ledger tables instead of more colour.
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: SB Shah brand (design.md, by design) · posture: ink-and-brass ledger · nav: ink-to-navy sidebar, bright azure current item · footer: none in app shell · redesign: full · v2.0.0
+ * critique: P5 H5 E5 S4 R5 V4 · weakest: V, the brand palette is locked; variety comes from one ink-navy statement card and a single metal rule instead of extra colour.
  */
 :root {
   color-scheme: light;
@@ -82,19 +82,19 @@
   --radius-sm: 8px;
   --radius-input: 8px;
   --radius-md: 10px;
-  --radius-card: 16px;
+  --radius-card: 14px;
   --radius-pill: 9999px;
 
   /* Semantic colour (light) */
-  --color-paper: #F3F5F9;
-  --color-paper-2: #EDF1F7;
-  --color-paper-3: #E3E9F3;
+  --color-paper: #F4F5F8;
+  --color-paper-2: #ECF0F6;
+  --color-paper-3: #E1E7F1;
   --color-cotton: #FFFFFF;
   --color-ink: #001956;
   --color-ink-2: #002777;
-  --color-muted: #53617F;
-  --color-rule: #DFE5EF;
-  --color-rule-2: #C2CCDC;
+  --color-muted: #55617A;
+  --color-rule: #DFE4EE;
+  --color-rule-2: #C3CBD9;
   --color-accent: #E99D01;
   --color-accent-ink: #050503;
   --color-accent-2: #8A4D00;
@@ -121,6 +121,9 @@
   --color-paid: var(--color-status-paid);
   --color-error-solid: #8F1D14;
   --color-success-solid: #0B6B3A;
+  --color-toast-bg: #001956;
+  --color-toast-ink: #FFFFFF;
+  --color-toast-border: #002777;
 
   /* Sidebar and brand surfaces (always dark) */
   --color-board: #001956;
@@ -141,20 +144,21 @@
   --color-print-rule-2: #B9C5D8;
 
   /* Brand gradients */
+  --gradient-ink: linear-gradient(145deg, #050503 0%, #001956 52%, #00063C 100%);
   --gradient-navy: linear-gradient(155deg, #041C64 0%, #001956 48%, #00063C 100%);
-  --gradient-sidebar: linear-gradient(180deg, #00206B 0%, #00164D 46%, #000B37 100%);
+  --gradient-sidebar: linear-gradient(180deg, #050503 0%, #001440 56%, #00063C 100%);
   --gradient-azure: linear-gradient(180deg, #01B4F5 0%, #04A4FC 40%, #0679E8 75%, #003597 100%);
   --gradient-gold: linear-gradient(135deg, #FAE58C 0%, #F4AC04 32%, #E99D01 62%, #9D5600 100%);
   --gradient-chrome: linear-gradient(180deg, #FFFFFF 0%, #E6EBF3 35%, #DBE2EE 70%, #BCB8B4 100%);
-  --gradient-rule: linear-gradient(90deg, #04A4FC 0%, #0679E8 45%, #E99D01 100%);
-  --gradient-page: linear-gradient(180deg, #EAF0F9 0%, #F3F5F9 260px);
+  --gradient-rule: linear-gradient(90deg, #04A4FC 0%, #0679E8 42%, #E99D01 100%);
+  --gradient-page: linear-gradient(180deg, #E9EEF6 0%, #F4F5F8 280px);
 
   /* Elevation */
   --shadow-button: 0 1px 2px rgba(0, 25, 86, 0.08);
   --shadow-card: 0 1px 2px rgba(0, 25, 86, 0.04), 0 12px 24px -18px rgba(0, 25, 86, 0.24);
   --shadow-lift: 0 1px 2px rgba(0, 25, 86, 0.06), 0 20px 42px -26px rgba(0, 25, 86, 0.4);
   --shadow-primary: 0 1px 2px rgba(0, 25, 86, 0.22), 0 8px 18px -10px rgba(0, 70, 192, 0.6);
-  --shadow-hero: 0 2px 4px rgba(0, 25, 86, 0.05), 0 26px 52px -32px rgba(0, 25, 86, 0.46);
+  --shadow-hero: 0 2px 4px rgba(0, 25, 86, 0.08), 0 24px 48px -32px rgba(0, 6, 60, 0.55);
   --shadow-toast: 0 14px 28px -14px rgba(0, 6, 60, 0.55);
   --shadow-modal: 0 24px 60px -24px rgba(0, 6, 60, 0.55);
   --shadow-logo: 0 6px 14px -6px rgba(0, 6, 60, 0.5);
@@ -163,21 +167,22 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --color-paper: #00072E;
-  --color-paper-2: #001340;
-  --color-paper-3: #051C5B;
-  --color-cotton: #041854;
+  /* Ink and graphite base, with the brand navy at the top of the page */
+  --color-paper: #06070D;
+  --color-paper-2: #0B0D16;
+  --color-paper-3: #141824;
+  --color-cotton: #0F131E;
   --color-ink: #FFFFFF;
-  --color-ink-2: #D9E3F7;
-  --color-muted: #A5B5D3;
-  --color-rule: rgba(170, 196, 255, 0.15);
-  --color-rule-2: rgba(170, 196, 255, 0.28);
+  --color-ink-2: #D9E2F1;
+  --color-muted: #9EA8BB;
+  --color-rule: rgba(219, 226, 238, 0.11);
+  --color-rule-2: rgba(219, 226, 238, 0.23);
   --color-accent: #F4AC04;
   --color-accent-ink: #001956;
   --color-accent-2: #FAE58C;
   --color-focus: #FAE58C;
-  --color-field-bg: #001340;
-  --color-field-border: #7F92B8;
+  --color-field-bg: #0B0E18;
+  --color-field-border: #77839A;
   --color-check: #01B4F5;
   --color-action-bg: #01B4F5;
   --color-action-hover: #04A4FC;
@@ -185,7 +190,7 @@
   --color-action-border: #01B4F5;
   --color-tab-active: #01B4F5;
   --color-card-accent: #01B4F5;
-  --color-avatar-bg: #0046C0;
+  --color-avatar-bg: #003597;
   --color-status-success: #7EE2A8;
   --color-status-error: #FFA198;
   --color-status-warning: #FFD166;
@@ -196,16 +201,20 @@
   --color-warning: var(--color-status-warning);
   --color-info: var(--color-status-info);
   --color-paid: var(--color-status-paid);
+  --color-toast-bg: #141824;
+  --color-toast-ink: #FFFFFF;
+  --color-toast-border: rgba(219, 226, 238, 0.2);
   --color-board-active: #01B4F5;
   --color-board-active-ink: #00063C;
-  --gradient-sidebar: linear-gradient(180deg, #041C64 0%, #001140 54%, #00072E 100%);
-  --gradient-rule: linear-gradient(90deg, #04A4FC 0%, #0679E8 48%, #F4AC04 100%);
-  --gradient-page: linear-gradient(180deg, #00164D 0%, #000A34 260px);
-  --shadow-button: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.22), 0 12px 24px -18px rgba(0, 0, 0, 0.55);
-  --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.3), 0 20px 42px -26px rgba(0, 0, 0, 0.7);
-  --shadow-primary: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 18px -10px rgba(1, 180, 245, 0.55);
-  --shadow-hero: 0 2px 4px rgba(0, 0, 0, 0.25), 0 26px 52px -32px rgba(0, 0, 0, 0.8);
+  --gradient-ink: linear-gradient(145deg, #050503 0%, #0D1220 38%, #001956 100%);
+  --gradient-sidebar: linear-gradient(180deg, #050503 0%, #030B2A 54%, #00063C 100%);
+  --gradient-rule: linear-gradient(90deg, #01B4F5 0%, #04A4FC 38%, #F4AC04 100%);
+  --gradient-page: linear-gradient(180deg, #00063C 0%, #060913 300px);
+  --shadow-button: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 24px -18px rgba(0, 0, 0, 0.6);
+  --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.35), 0 20px 42px -26px rgba(0, 0, 0, 0.75);
+  --shadow-primary: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 18px -10px rgba(1, 180, 245, 0.5);
+  --shadow-hero: 0 2px 4px rgba(0, 0, 0, 0.3), 0 24px 50px -34px rgba(0, 0, 0, 0.85);
   --shadow-toast: 0 14px 28px -14px rgba(0, 0, 0, 0.7);
   --shadow-modal: 0 24px 60px -24px rgba(0, 0, 0, 0.8);
   --shadow-logo: 0 6px 14px -6px rgba(0, 0, 0, 0.65);
