@@ -1,4 +1,5 @@
 .env
+dist/
 .hallmark/
 .claude/
 .hallmark.json
@@ -26,3 +27,4 @@
 skills-lock.json
 .specify/
 .agents/skills/
+.vercel

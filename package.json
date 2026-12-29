@@ -6,6 +6,7 @@
   "description": "SB Shah payroll management: static HTML, CSS, JS front end with Supabase backend.",
   "scripts": {
     "start": "node server.mjs",
+    "build": "node scripts/build.mjs",
     "test": "node --test tests/*.test.mjs",
     "check:sql": "python scripts/check-sql.py"
   }

@@ -93,8 +93,9 @@
   --color-ink: #001956;
   --color-ink-2: #002777;
   --color-muted: #55617A;
-  --color-rule: #DFE4EE;
-  --color-rule-2: #C3CBD9;
+  --color-rule: #D7DEEA;
+  --color-rule-2: #B5C1D4;
+  --color-card-border: #C8D2E1;
   --color-accent: #E99D01;
   --color-accent-ink: #050503;
   --color-accent-2: #8A4D00;
@@ -155,10 +156,10 @@
 
   /* Elevation */
   --shadow-button: 0 1px 2px rgba(0, 25, 86, 0.08);
-  --shadow-card: 0 1px 2px rgba(0, 25, 86, 0.04), 0 12px 24px -18px rgba(0, 25, 86, 0.24);
+  --shadow-card: 0 1px 2px rgba(0, 25, 86, 0.07), 0 10px 22px -14px rgba(0, 25, 86, 0.32);
   --shadow-lift: 0 1px 2px rgba(0, 25, 86, 0.06), 0 20px 42px -26px rgba(0, 25, 86, 0.4);
   --shadow-primary: 0 1px 2px rgba(0, 25, 86, 0.22), 0 8px 18px -10px rgba(0, 70, 192, 0.6);
-  --shadow-hero: 0 2px 4px rgba(0, 25, 86, 0.08), 0 24px 48px -32px rgba(0, 6, 60, 0.55);
+  --shadow-hero: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 4px rgba(0, 25, 86, 0.08), 0 24px 48px -32px rgba(0, 6, 60, 0.55);
   --shadow-toast: 0 14px 28px -14px rgba(0, 6, 60, 0.55);
   --shadow-modal: 0 24px 60px -24px rgba(0, 6, 60, 0.55);
   --shadow-logo: 0 6px 14px -6px rgba(0, 6, 60, 0.5);
@@ -169,14 +170,15 @@
 
   /* Ink and graphite base, with the brand navy at the top of the page */
   --color-paper: #06070D;
-  --color-paper-2: #0B0D16;
-  --color-paper-3: #141824;
-  --color-cotton: #0F131E;
+  --color-paper-2: #0C0F19;
+  --color-paper-3: #161B2A;
+  --color-cotton: #111624;
   --color-ink: #FFFFFF;
   --color-ink-2: #D9E2F1;
   --color-muted: #9EA8BB;
-  --color-rule: rgba(219, 226, 238, 0.11);
-  --color-rule-2: rgba(219, 226, 238, 0.23);
+  --color-rule: rgba(219, 226, 238, 0.14);
+  --color-rule-2: rgba(219, 226, 238, 0.27);
+  --color-card-border: rgba(219, 226, 238, 0.17);
   --color-accent: #F4AC04;
   --color-accent-ink: #001956;
   --color-accent-2: #FAE58C;
@@ -211,10 +213,10 @@
   --gradient-rule: linear-gradient(90deg, #01B4F5 0%, #04A4FC 38%, #F4AC04 100%);
   --gradient-page: linear-gradient(180deg, #00063C 0%, #060913 300px);
   --shadow-button: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 24px -18px rgba(0, 0, 0, 0.6);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 24px -14px rgba(0, 0, 0, 0.8);
   --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.35), 0 20px 42px -26px rgba(0, 0, 0, 0.75);
   --shadow-primary: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 18px -10px rgba(1, 180, 245, 0.5);
-  --shadow-hero: 0 2px 4px rgba(0, 0, 0, 0.3), 0 24px 50px -34px rgba(0, 0, 0, 0.85);
+  --shadow-hero: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 4px rgba(0, 0, 0, 0.3), 0 24px 50px -34px rgba(0, 0, 0, 0.85);
   --shadow-toast: 0 14px 28px -14px rgba(0, 0, 0, 0.7);
   --shadow-modal: 0 24px 60px -24px rgba(0, 0, 0, 0.8);
   --shadow-logo: 0 6px 14px -6px rgba(0, 0, 0, 0.65);
