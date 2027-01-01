@@ -7,11 +7,11 @@ Payroll management for SB Shah Construction (Sujawal Head Office). Plain HTML, C
 - **Employees first:** register employees with basic and gross salary in one step, restricted identity/bank data, status changes, permanent employee delete, effective-dated salary revisions.
 - **Salary structure:** configurable earning and deduction components, fixed/percentage calculation, starter components seeded.
 - **Advances:** create/void advances, allocate to payroll (never more than outstanding), direct repayments, cash ledger entries.
-- **Payroll runs:** create period, calculate, add/remove adjustments, confirm and finalize in one step (no approval), reopen (only before any payment), close, and permanent period delete with all linked records.
+- **Payroll runs:** one action **Run payroll** for a month creates the month, calculates salaries, deducts open advances, pays every employee from the chosen account and marks the run **Paid** (no approval and no stages). The run page is view-only; **Delete run** removes a run and all linked records so you can run the month again.
 - **Payments:** record full or partial salary payments per item, void with reversal, cash/bank ledger postings.
-- **Payslips:** versioned salary slips for finalized items; printable via the browser (Print / Save as PDF).
+- **Payslips:** versioned salary slips for paid items; printable via the browser (Print / Save as PDF).
 - **Reports:** payroll register, payroll cost summary, unpaid salary, statutory deductions, outstanding advances, salary payments register, cash account statement, salary revision history and employee directory, with CSV export.
-- **Security:** RLS on every table, clients have read-only table access, all writes go through permission-checked RPCs with row locks and idempotency keys for advance, payment and finalize. There is no audit log.
+- **Security:** RLS on every table, clients have read-only table access, all writes go through permission-checked RPCs with row locks and idempotency keys for advances and payments. There is no audit log.
 
 ## Quick start
 
@@ -67,10 +67,10 @@ Default roles:
 
 | Role | Main permissions |
 | --- | --- |
-| `ceo` | Every permission except user management: view, verify and edit records, finalize, pay, reopen, close, settings, reports, slips, export |
+| `ceo` | Every permission except user management: view, verify and edit records, run payroll, settings, reports, slips, export |
 | `super_admin` | Every permission: users and roles, settings, employees, salary, advances, payroll, payments, payslips and reports. The first account that claims setup gets this role |
-| `hr_officer` | Full payroll cycle: employees (including sensitive and bank data), salary revisions, advances, prepare, finalize, pay, close, reopen, settings, reports, slips, export |
-| `accounts_officer` | Full payroll cycle: employee basic view and bank data, salary revisions, advances, prepare, finalize, pay, close, reopen, settings, reports, slips, export |
+| `hr_officer` | Full payroll cycle: employees (including sensitive and bank data), salary revisions, advances, run payroll, settings, reports, slips, export |
+| `accounts_officer` | Full payroll cycle: employee basic view and bank data, salary revisions, advances, run payroll, settings, reports, slips, export |
 
 One user can hold several roles. Section access on screen is only a convenience: the database checks permissions on every read and write.
 
@@ -80,11 +80,10 @@ One user can hold several roles. Section access on screen is only a convenience:
 2. **Advances > New advance** (HR): records a cash outflow and an outstanding balance. Allocations happen inside the payroll worksheet.
 3. **Payroll > Create period** (HR, Accounts, CEO or Admin): pick the month. **Calculate** builds draft items from salary active in that month: basic + earning lines - deduction lines - active advance allocations. Overtime is not hard-coded; add manual adjustments for extra hours or one-off amounts.
 4. Open an item to add adjustments or allocate advances, then check the excluded list and flags.
-5. **Finalize payroll** confirms and locks the period in one step. There is no approval step. The CEO can open any page and edit records at any time.
+5. **Run payroll** does the whole month in one action: it creates the month, deducts advances, pays every employee and marks the run **Paid**. There is no approval step and no stages. The CEO can open any page and edit records at any time.
 6. **Payments**: record full or partial payments by cash or bank account with a reference. Overpayment is blocked. **Void** posts a reversing ledger entry.
-7. **Payslips**: generate a slip for a finalized item; re-generating adds a new version and supersedes the old one. Use **Print / Save as PDF**.
-8. **Close** the period when all items are fully paid. **Reopen** is allowed only when no payment exists on the period; it releases advance allocations and marks the old slips superseded.
-9. **Delete period** removes a period and all linked records permanently with a reason. It is for mistakes or test data; use **Reopen** for normal corrections.
+7. **Payslips**: generate a slip for a paid item; re-generating adds a new version and supersedes the old one. Use **Print / Save as PDF**.
+8. **Delete run** removes a payroll run and all linked records permanently with a reason. Use it to correct a run: delete it, fix the data, then run payroll for the month again.
 10. **Reports** export the selected report as CSV.
 
 Money is stored as `numeric(14,2)` PKR and calculated only inside PostgreSQL functions. The browser never sends totals.
@@ -131,6 +130,6 @@ server.mjs                 Tiny static server for local use
 - No file uploads or attachments yet (employee photos/documents, payment proof). Tables and UI are ready for amounts, references and notes only.
 - No PDF library: payslips print through the browser to PDF. Reports export CSV, not XLSX/PDF.
 - Reports export CSV, not XLSX/PDF. Not built yet: bulk ZIP payslips, global search, Excel/PDF report output.
-- Payroll has no approval step; it is confirmed and finalized in one step. Period numbering uses fixed prefixes (`EMP-`, `ADV-`, `PAY-`, `SLIP-`).
+- Payroll has no stages and no approval step. **Run payroll** does the whole month in one action. Period numbering uses fixed prefixes (`EMP-`, `ADV-`, `PAY-`, `SLIP-`).
 - Daily Expense, Materials/Fuel and Vehicles specs are not part of this build.
 - The builder verified helper tests, SQL syntax parsing, the static server and the sign-in screen in Chrome with the live keys. Signed-in database flows (employee, advance, payroll, payment, payslip) still need a live test.

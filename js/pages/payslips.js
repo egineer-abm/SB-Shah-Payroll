@@ -32,7 +32,7 @@ export async function renderPayslipList(container, params, query, ctx) {
     <div class="page-head">
       <div>
         <h1>Payslips</h1>
-        <p class="page-sub">Payslips come from finalized salary items. Regenerating a slip keeps the old version as superseded.</p>
+        <p class="page-sub">Payslips come from paid salary items. Regenerating a slip keeps the old version as superseded.</p>
       </div>
     </div>
     ${groups.length ? groups.map((group) => `
@@ -61,7 +61,7 @@ export async function renderPayslipList(container, params, query, ctx) {
   }).join('')}</tbody>
           </table>
         </div>
-      </section>`).join('') : emptyState('No finalized payroll yet', 'Finalize a payroll period to make payslips available.')}`;
+      </section>`).join('') : emptyState('No payroll runs yet', 'Run payroll for a month to make payslips available.')}`;
 }
 
 function slipLines(lines, type) {
@@ -86,7 +86,7 @@ export async function renderPayslip(container, params, query, ctx) {
   try {
     item = await loadItem();
     if (!item) throw new Error('Salary item not found or you do not have access.');
-    if (!['finalized', 'closed'].includes(item.salary_periods?.status)) throw new Error('Payslips are available only after payroll is finalized.');
+    if (!['finalized', 'closed'].includes(item.salary_periods?.status)) throw new Error('Payslips are available only after you run payroll for the month.');
     settingsRows = await fetchRows('app_settings', { filters: { key: ['company_name', 'company_address'] } }).catch(() => []);
     const hasActiveSlip = (item.salary_slips || []).some((slip) => slip.status === 'active');
     if (!hasActiveSlip) {
@@ -210,7 +210,7 @@ export async function renderPayslip(container, params, query, ctx) {
       </div>
 
       <footer class="payslip-foot">
-        <span>Computer-generated payslip from SB Shah Payroll. Figures come from the finalized salary item and do not change with later salary revisions.</span>
+        <span>Computer-generated payslip from SB Shah Payroll. Figures come from the salary item at the time of the payroll run and do not change with later salary revisions.</span>
         <span>Generated ${escapeHtml(formatDateTime(activeSlip?.generated_at))}, Asia/Karachi</span>
       </footer>
     </article>`;

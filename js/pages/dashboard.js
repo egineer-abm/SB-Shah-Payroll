@@ -1,7 +1,7 @@
 import { rpc } from '../lib/api.js';
 import { escapeHtml, errorState, emptyState, loadingHtml } from '../lib/dom.js';
 import { money, formatDate } from '../lib/format.js';
-import { statusBadge } from '../lib/ui.js';
+import { payrollStatusBadge } from '../lib/ui.js';
 
 export async function renderDashboard(container, params, query, ctx) {
   container.innerHTML = loadingHtml('Loading payroll overview...');
@@ -25,7 +25,7 @@ export async function renderDashboard(container, params, query, ctx) {
     <tr class="row-click" data-href="#/payroll/${escapeHtml(period.id)}">
       <td><div class="cell-main">${escapeHtml(period.name)}</div><div class="cell-sub code">${escapeHtml(period.period_code)}</div></td>
       <td>${escapeHtml(formatDate(period.start_date))} to ${escapeHtml(formatDate(period.end_date))}</td>
-      <td>${statusBadge(period.status)}</td>
+      <td>${payrollStatusBadge(period.status)}</td>
       <td class="num">${escapeHtml(String(period.employee_count))}</td>
       <td class="num">${escapeHtml(money(period.net_total))}</td>
     </tr>`).join('');
@@ -34,16 +34,16 @@ export async function renderDashboard(container, params, query, ctx) {
     <div class="page-head">
       <div>
         <h1>Payroll overview</h1>
-        <p class="page-sub">A live view of employees, payouts and advances. Figures below use posted and finalized records.</p>
+        <p class="page-sub">A live view of employees, payouts and advances. Figures below use posted payroll runs.</p>
       </div>
       <div class="page-actions">${actions.join('')}</div>
     </div>
 
     <div class="ledger-hero">
       <div class="ledger-hero-main">
-        <span class="label">Latest finalized payroll cost</span>
-        <span class="figure">${latest ? escapeHtml(money(latest.net_total)) : 'No finalized payroll yet'}</span>
-        <span class="meta">${latest ? `${escapeHtml(latest.name)}. ${escapeHtml(String(latest.employee_count))} employee(s). Period ends ${escapeHtml(formatDate(latest.end_date))}.` : 'Finalize a payroll period to record the liability here.'}</span>
+        <span class="label">Latest payroll cost</span>
+        <span class="figure">${latest ? escapeHtml(money(latest.net_total)) : 'Run your first payroll'}</span>
+        <span class="meta">${latest ? `${escapeHtml(latest.name)}. ${escapeHtml(String(latest.employee_count))} employee(s). Period ends ${escapeHtml(formatDate(latest.end_date))}.` : 'Add a salary to each active employee, then open Payroll to choose a month and payment account.'}</span>
       </div>
       <div class="ledger-hero-side">
         <div class="summary-item">
@@ -64,12 +64,6 @@ export async function renderDashboard(container, params, query, ctx) {
         </div>
       </div>
     </div>
-
-    ${data.pending_finalize_count > 0 ? `
-      <div class="inline-note is-warn note-gap">
-        <strong>${escapeHtml(String(data.pending_finalize_count))} payroll period(s) calculated and ready to finalize</strong> with net payable ${escapeHtml(money(data.pending_finalize_net))}.
-        <a class="link" href="#/payroll">Open payroll</a>
-      </div>` : ''}
 
     <section>
       <div class="row-between section-head-row">

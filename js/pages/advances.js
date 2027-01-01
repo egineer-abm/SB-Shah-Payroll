@@ -261,7 +261,7 @@ export async function renderAdvanceDetail(container, params, query, ctx) {
         ${def('Purpose or notes', advance.notes || '—')}
         ${def('Recorded', formatDateTime(advance.created_at))}
       </div>
-      <p class="hint mt-sm">Salary allocation is done in the payroll worksheet while the period is calculated. Release the allocation there to make the amount outstanding again.</p>
+      <p class="hint mt-sm">Open advances are deducted automatically when you run payroll for the month. To change it, delete the payroll run and run payroll again.</p>
     </section>
 
     <section>

@@ -346,7 +346,7 @@ function changeStatusModal(ctx, employee, reload) {
   const options = statusOptions.filter((option) => !(employee.status === 'archived' && option.value === 'archived'));
   const body = `
     <div class="inline-note">
-      Current status: <strong>${escapeHtml(humanStatus(employee.status))}</strong>. A change affects future payroll calculations only. Finalized payroll is never changed.
+      Current status: <strong>${escapeHtml(humanStatus(employee.status))}</strong>. A change affects future payroll calculations only. Old payroll runs are never changed.
     </div>
     <div class="field">
       <label for="status-new">New status <span class="req">*</span></label>
@@ -439,8 +439,8 @@ function salaryRevisionModal(ctx, employee, components, reload, revision = null)
       <div class="summary-item"><div class="summary-label">Net before advances</div><div class="summary-value" id="preview-net">PKR 0.00</div></div>
     </div>
     <p class="hint">${editing
-      ? 'Saving updates this revision and closes any earlier revision that overlaps the new date. Calculated periods are recalculated. Finalized or closed payroll is never changed.'
-      : 'Saving closes any earlier revision that overlaps this effective date. Revisions used by finalized payroll are never edited.'}</p>`;
+      ? 'Saving updates this revision and closes any earlier revision that overlaps the new date. Old payroll runs are never changed.'
+      : 'Saving closes any earlier revision that overlaps this effective date. Revisions used by a payroll run are never edited.'}</p>`;
 
   openModal({
     title: editing ? 'Edit salary revision' : 'Add salary revision',
@@ -636,7 +636,7 @@ export async function renderEmployeeDetail(container, params, query, ctx) {
               ${revision.revision_reason ? `<p class="small muted" style="margin-top:6px">${escapeHtml(revision.revision_reason)}</p>` : ''}
               <div class="timeline-lines">${totals.lines.map((line) => `<span class="flag">${escapeHtml(line.component_name_snapshot)}: ${escapeHtml(money(line.amount, { currency: false }))}</span>`).join('')}</div>
               ${canSalaryManage ? (lockedRevisions.has(revision.id)
-    ? '<p class="hint" style="margin-top:8px">Locked: used by a finalized payroll.</p>'
+    ? '<p class="hint" style="margin-top:8px">Locked: used by a payroll run.</p>'
     : `<div style="margin-top:8px"><button type="button" class="btn btn-sm" data-edit-revision="${escapeHtml(revision.id)}">Edit revision</button></div>`) : ''}
             </div>
           </article>`;

@@ -33,6 +33,12 @@ export function statusBadge(status) {
   return `<span class="badge ${variant}">${escapeHtml(humanStatus(status))}</span>`;
 }
 
+// Payroll runs have one state only: paid. Anything else is shown as is.
+export function payrollStatusBadge(status) {
+  if (status === 'finalized' || status === 'closed') return badge('Paid', 'badge-success');
+  return statusBadge(status);
+}
+
 const flagLabels = {
   mid_month_join: 'Mid-month join',
   mid_month_leave: 'Mid-month leave',

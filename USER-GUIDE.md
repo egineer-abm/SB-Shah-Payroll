@@ -2,6 +2,8 @@
 
 This guide is for the people who use the payroll app every day. You do not need to know how to code to use it. Each step tells you where to click and what the screen will show.
 
+Annotated screenshots for the application’s navigation and workflows are collected in section 20.
+
 ---
 
 ## Complete walkthrough: first login to monthly payroll
@@ -33,9 +35,9 @@ Follow these steps in order the first time. After that, repeat the monthly part 
 ### Part D. Run the month's payroll
 
 14. Open **Payroll**. Choose the **Month**, **Payment date**, **Payment method** and **Pay from account**. Click **Run payroll** and confirm. See section 9.1.
-15. The app does the whole month in one step: it creates the month, calculates each active employee's salary, deducts open advances, pays every employee and posts the salary payments to the account. The run becomes **Closed**. See sections 9.1 and 9.2.
+15. The app does the whole month in one step: it creates the month, calculates each active employee's salary, deducts open advances, pays every employee and posts the salary payments to the account. The run becomes **Paid**. See section 9.1.
 16. Open **Payroll** and click **Open** on the run to check the employee list, figures, advances and payments. See section 9.2.
-17. To correct a run, click **Open**, then **Reopen run** and enter a reason. The app voids the salary payments and releases advances. Edit the salary, adjustments or advances, then return to **Payroll** and click **Run payroll** for the same month again. See section 9.8.
+17. To correct a run, open the run, click **Delete run** and enter a reason. The app removes the run and reverses its payments. Fix the employee, salary or advance data, then click **Run payroll** for the same month again. See section 9.3.
 
 ### Part E. Print and keep records
 
@@ -44,10 +46,9 @@ Follow these steps in order the first time. After that, repeat the monthly part 
 
 ### Part F. If something goes wrong
 
-- Wrong payment: void it with a reason while the period is finalized, then record it again. See section 10.2.
-- Wrong payroll figures before payment: reopen the period with a reason, fix the data, recalculate, then finalize again. See section 9.8.
-- Wrong payroll period: delete the period completely with a reason. See section 9.9.
-- Wrong advance: void it, or release its allocation while payroll is still Calculated. See sections 8.3 and 8.4.
+- Wrong payroll run: delete the run with a reason, fix the data, then run payroll again for the month. See section 9.3.
+- Wrong payment: delete the payroll run and run it again. See section 9.3.
+- Wrong advance: void it with a reason, then run payroll again for the month. See section 8.3.
 - Wrong employee details: edit the profile. If the employee should not exist at all, delete the employee with a reason. See section 7.5.
 - Wrong person or permission missing: ask the Admin to fix roles in **Settings > Users and roles**, then reload the page. See section 14.3.
 
@@ -60,8 +61,8 @@ SB Shah Payroll keeps all employee salary work in one place:
 - Employee records (personal details, CNIC, bank details).
 - Salary history (basic salary and allowances/deductions with effective dates).
 - Employee advances (money given to an employee before payday).
-- Monthly payroll runs (calculate, check, confirm and finalize).
-- Salary payments (cash, cheque, bank transfer, full or part payment).
+- Monthly payroll runs (one action: run and pay).
+- Salary payments (cash, cheque or bank transfer).
 - Salary slips (print or save as PDF).
 - Reports (registers, summaries, cash statement).
 
@@ -79,25 +80,16 @@ All money is in **PKR**. Dates and times use **Asia/Karachi** time.
 | **Allocation** | The part of an advance taken out of one monthly salary. |
 | **Direct repayment** | Cash the employee pays back, outside payroll. |
 | **Payroll period** | One month of payroll (for example, December 2026). |
-| **Draft** | A new payroll period with no calculation yet. |
-| **Calculated** | Payroll items are ready for review. You can still edit, then finalize. |
-| **Finalized** | Figures are locked. You can now record payments and make payslips. |
-| **Closed** | All salaries are paid. The period is fully locked. |
+| **Run payroll** | The one action that creates the month, deducts advances and pays every active employee. |
+| **Paid** | The run is complete. Salaries are paid and cash entries are posted. |
 | **Net payable** | Take-home salary for the month. |
 | **Outstanding** | The part of an advance or salary that is still unpaid. |
 | **Flag** | A warning on a payroll item, asking you to check it. |
 | **Void** | Cancel a payment or advance. The record stays in history, with a reversing entry. |
 
-### The payroll status flow
+### One-shot payroll
 
-```
-Draft  →  Calculated  →  Finalized  →  Closed
-             ↑              |
-             └── Reopen ────┘
-```
-
-- There is no approval step. When the figures are correct, you confirm and finalize in one step.
-- **Reopen** sends a finalized period back to Calculated. It works only when no salary payment is posted for that period.
+Payroll has no stages. There is no separate calculate, finalize, pay or close step. You click **Run payroll** once for the month. The app does all steps in one action and the run becomes **Paid**. To correct a run, delete it and run payroll again.
 
 ---
 
@@ -182,22 +174,18 @@ One person can hold more than one role. Permission checks run in the database, n
 | Add or edit salary revisions | Yes | Yes | Yes | Yes | No | No |
 | View salary revisions | Yes | Yes | Yes | Yes | Yes | No |
 | Record and void advances | Yes | Yes | Yes | Yes | No | No |
-| Create, calculate and delete payroll | Yes | Yes | Yes | Yes | No | No |
-| Finalize payroll (confirm final) | Yes | Yes | Yes | Yes | No | No |
-| Record salary payments | Yes | Yes | Yes | Yes | No | No |
-| Close payroll period | Yes | Yes | Yes | Yes | No | No |
-| Reopen payroll period | Yes | Yes | Yes | Yes | No | No |
+| Run payroll and delete payroll runs | Yes | Yes | Yes | Yes | No | No |
 | Print and make payslips | Yes | Yes | Yes | Yes | Yes | Yes |
 | Export reports (CSV) | Yes | Yes | Yes | Yes | Yes | No |
 | Manage payroll settings | Yes | Yes | Yes | Yes | No | No |
 | Manage users and roles | Yes | No | No | No | No | No |
 
-There is no payroll approval step. HR Officer or Accounts Officer can complete the full month alone: register salary, advances, calculate, finalize, pay and close. The CEO can open any page, check and edit records, finalize, pay, reopen, close and change settings. Only user and role management stays with the Super Admin.
+There is no approval step and no payroll stages. HR Officer or Accounts Officer can complete the full month alone: register salary, record advances, then click Run payroll. The CEO can open any page, check and edit records, run payroll and change settings. Only user and role management stays with the Super Admin.
 
 **Common ways to run the office**
 
 - **Small office, one person:** use the Super Admin account, one HR Officer account, or one Accounts Officer account for the full month.
-- **With duties separated:** HR registers employees, sets salary, records advances and prepares payroll. The Accounts Officer (or HR) confirms and finalizes, records payments and closes. The CEO can review and edit any record at any time. The Admin handles users and roles.
+- **With duties separated:** HR registers employees, sets salary and records advances. The Accounts Officer runs payroll for the month. The CEO can review and edit any record at any time. The Admin handles users and roles.
 
 ---
 
@@ -217,9 +205,9 @@ The sidebar only shows pages allowed by your role. Open a list from the sidebar,
 | **Dashboard** | Check payroll and employee summaries and use shortcuts. | Section 12 |
 | **Employees** | Find and register employees; open a profile for status, salary history, advances, and payroll history. | Sections 7.1–7.5 |
 | **Advances** | Record an employee advance; open an advance to record repayment, void it, or review its balance. | Sections 8.1–8.4 |
-| **Payroll** | Run the month and open a period to review items, adjustments, advance allocations, finalize, close, reopen, or delete. | Sections 9.1–9.9 |
-| **Payments** | Review salary payments and void an incorrect payment with a reason. | Sections 10.2–10.3 |
-| **Payslips** | Generate or open a slip for a finalized item, then print or save it as PDF. | Section 11 |
+| **Payroll** | Run the month in one action and open a run to review items, advances, payments, or delete it. | Sections 9.1–9.5 |
+| **Payments** | Review salary payments posted by payroll runs. | Section 10.1 |
+| **Payslips** | Generate or open a slip for a paid item, then print or save it as PDF. | Section 11 |
 | **Reports** | Choose a report, set its filters, apply them, and export CSV if permitted. | Section 13 |
 | **Settings → Salary components** | Add or edit earning and deduction components. | Section 14.1 |
 | **Settings → Company details** | Set the company name and address printed on slips. | Section 14.2 |
@@ -231,11 +219,15 @@ Click the **sun or moon** button to switch between the light theme and the dark 
 
 If a menu item is missing, your role does not have that permission. Ask the Admin to add the role.
 
+![Application navigation and dashboard layout. The sidebar links are outlined in red; dashboard figures are masked.](assets/user-guide/04-dashboard.png)
+
 ---
 
 ## 7. First: register employees and set salary (HR or Admin)
 
 Payroll needs at least one employee with a salary revision.
+
+![Employees list: search by name, code, phone, or department; filter by status; choose Open to view a profile. Employee data is masked.](assets/user-guide/05-employees.png)
 
 ### 7.1 Register an employee
 
@@ -260,6 +252,8 @@ Rules to know:
 - A new employee starts as **Active**, **On leave** or **Suspended**.
 - The app opens the employee profile on the **Salary history** tab after saving.
 
+![Register employee form. Complete Personal details, Employment, Salary, and Bank details. The bottom of the form contains Cancel and Register employee.](assets/user-guide/06-employee-registration.png)
+
 ### 7.2 Add the first salary revision
 
 1. On the employee profile, open the **Salary history** tab.
@@ -275,11 +269,15 @@ Rules to know:
 - A revision starts the day you choose and ends just before the next revision. Old months never change.
 - You cannot add two revisions that start on the same date.
 - To fix a saved revision, click **Edit revision** on that revision card. Change the date, basic salary, components or reason, then click **Save changes**.
-- You can edit a revision only if no finalized or closed payroll uses it. The card shows **Locked: used by a finalized payroll** in that case.
-- When you edit a revision, the app recalculates any **Calculated** period that uses it. Check the period totals after the save.
+- You can edit a revision only if no payroll run uses it. The card shows **Locked: used by a payroll run** in that case.
+- Payroll runs that are already paid never change. Add a new revision for later months.
 - Editing a revision date can close or shorten an earlier revision. Check the timeline after the save.
 - Salary components are set up in **Settings > Salary components**. Fixed amounts or a percentage of basic both work. Statutory items (tax, EOBI) are plain deduction components; the app never guesses a rate for you.
 - Payroll uses the revision that is effective on the **last day of the payroll period**.
+
+![Salary history tab. Existing values are masked; Add salary revision opens the dialog shown below.](assets/user-guide/08-salary-history.png)
+
+![Add salary revision dialog. Set the effective date and basic salary, fill component amounts, then save the revision.](assets/user-guide/09-salary-revision-dialog.png)
 
 ### 7.3 Edit an employee or change status
 
@@ -295,6 +293,12 @@ Rules to know:
 - **Salary history:** current salary cards, the revision timeline, and each component line.
 - **Advances:** all advances for this employee with amount applied and outstanding.
 - **Payroll history:** every payroll item, payment status and payslip link.
+
+![Employee profile tabs and actions. Profile values are masked.](assets/user-guide/07-employee-profile.png)
+
+![Employee Advances tab. Record rows are masked.](assets/user-guide/10-employee-advances.png)
+
+![Employee Payroll history tab.](assets/user-guide/11-employee-payroll-history.png)
 
 ### 7.5 Delete an employee permanently
 
@@ -324,7 +328,7 @@ Rules:
 - Only Super Admin and HR Officer can delete an employee (permission `employees.manage`).
 - You must enter a reason.
 - This action cannot be undone. There is no restore button.
-- If the employee is in a finalized or closed payroll period, that period's totals will no longer match the deleted records. Delete only when you are sure.
+- If the employee is in a paid payroll run, that run's totals will no longer match the deleted records. Delete only when you are sure.
 - For a normal exit, do not delete. Use **Change status** to **Resigned** or **Terminated** so old payroll and history stay correct.
 
 ---
@@ -332,6 +336,8 @@ Rules:
 ## 8. Employee advances (HR or Admin)
 
 An advance is money given to an employee before payday.
+
+![Advances list. Use search and status filters, choose Open for details, or Record advance to add one. Record values are masked.](assets/user-guide/12-advances.png)
 
 ### 8.1 Record an advance
 
@@ -347,34 +353,36 @@ An advance is money given to an employee before payday.
 
 The app posts one cash-out entry to the selected account. The advance number looks like `ADV-202612-0001`.
 
+![Record employee advance dialog. Select an employee and account, enter date and amount, and add the reference for cheque or bank transfer.](assets/user-guide/13-record-advance-dialog.png)
+
 ### 8.2 Pay back an advance
 
 There are two ways:
 
-- **From salary:** allocate it inside the payroll worksheet (see section 9.5).
+- **From salary:** the app deducts open advances automatically when you run payroll (see section 9.5).
 - **Direct repayment:** open the advance, click **Record direct repayment**, enter amount, date, account, method and reference. This posts a cash-in entry.
 
 The **Outstanding** amount is always: principal minus all active allocations and repayments.
+
+![Advance details. The available actions include Record direct repayment and Void advance. Employee and balance details are masked.](assets/user-guide/31-advance-detail.png)
+
+![Record direct repayment dialog. Enter amount and date, select an account and method, and add a reference if needed. The amount is masked.](assets/user-guide/32-record-repayment-dialog.png)
 
 ### 8.3 Void an advance
 
 Open the advance and click **Void advance**. Enter a reason. You can void an advance only when it has no active allocation or repayment. The app posts a reversing cash-in entry and keeps the advance as voided.
 
-### 8.4 Release an allocation
+![Void advance confirmation. Enter a reason, then confirm only when the advance was entered incorrectly.](assets/user-guide/33-void-advance-dialog.png)
 
-If an allocation was made by mistake while the period is still in **Calculated**, open the payroll worksheet, expand the employee, and click **Release** next to the advance. Enter a reason. The amount becomes outstanding again.
+### 8.4 Change an advance deduction
+
+Open advances are deducted automatically when you run payroll. To change the deduction, delete the payroll run for that month (see section 9.3), fix the advance, then run payroll again.
 
 ---
 
-## 9. Payroll runs: the monthly cycle
+## 9. Payroll runs: one-shot monthly cycle
 
-The normal order is simple. One person can do every step.
-
-1. Open **Payroll** and click **Run payroll** for the month.
-2. The app creates the month, calculates salaries, deducts open advances, finalizes, pays every employee from the chosen account and closes the run.
-3. Check the run and print payslips.
-
-There is no approval step. Each employee salary is saved once at registration and used for every run. The CEO can open any run to view, check and edit records, and can also run, reopen or delete.
+Payroll has no stages. You do not calculate, finalize, pay or close in separate steps. One person clicks **Run payroll** once for the month.
 
 ### 9.1 Run payroll
 
@@ -387,225 +395,108 @@ There is no approval step. Each employee salary is saved once at registration an
 7. Add notes if needed.
 8. Click **Run payroll** and confirm.
 
+![Payroll page. Choose the month, payment date, method, and account, then enter a reference if required. The Run payroll action processes the full month.](assets/user-guide/14-run-payroll.png)
+
 The app does the whole month in one step:
 
 - Creates the month if it does not exist.
-- Builds one salary item for each active employee with salary, and calculates basic + allowances + manual adjustments - deductions - open advances.
+- Builds one salary item for each active employee with salary.
+- Calculates basic + allowances - deductions - open advances.
 - Deducts open advances automatically (oldest first, up to the net salary).
-- Finalizes the run.
 - Records one full salary payment for every employee and posts the cash-out entry to the selected account.
-- Closes the run.
+- Marks the run as **Paid**.
 
 Rules:
 
 - One run per month. The code looks like `2026-12`.
 - A run cannot overlap another month.
-- If the month already has a finalized or closed run, the app stops and asks you to reopen or delete it first.
+- If the month already has a run, the app stops and asks you to delete it first.
 - If no employee is ready (for example no salary is set), the app stops and shows a clear message. No partial run is saved.
 - An employee with a negative net salary stops the run. Check deductions and advances first.
+- Each employee salary is saved once at registration and used for every run. The CEO can open any run to view records, and can also run or delete.
 
-### 9.2 Calculate payroll
+### 9.2 Review a payroll run
 
-1. Open the period.
-2. Click **Calculate payroll** (later it becomes **Recalculate payroll**).
+1. Open **Payroll** and click **Open** on a run.
+2. Check the totals, the employee table and the excluded note.
+3. Click **Details** on an employee row to see earnings, deductions, the advance deduction and the payment.
+4. Click **Payslip** to open the payslip for an employee.
 
-The app builds one salary item for each **Active** employee who:
+The run page is view-only. It shows no calculate, finalize, pay, close or reopen buttons. To change a paid run, delete it and run payroll again.
 
-- joined on or before the period end date, and
-- did not leave before the period start date, and
-- has a salary revision effective on the period end date.
+### 9.3 Delete a payroll run and run it again
 
-For each item it uses:
+Use this to correct a paid run, for example a wrong month, a wrong payment account or a wrong employee amount.
 
-- Basic salary + earning components + manual earning adjustments
-- Minus deduction components + manual deduction adjustments
-- Minus active advance allocations (open advances are deducted automatically, oldest first)
-- Result = **Net payable**
+1. Open the run from **Payroll** with **Open**.
+2. Click **Delete run** (red button in the page header).
+3. Read the warning. It lists everything that will be removed.
+4. Type a reason for deletion. The reason is required.
+5. Click **Delete run** to confirm.
 
-After calculation the period status becomes **Calculated**.
+What the app deletes from the database for that run:
 
-You can recalculate while the period is Draft or Calculated. Recalculation does not duplicate items or lines. Manual adjustments stay. Existing advance allocations stay. An advance added after the first calculation is deducted on the next recalculation. If the calculation removes an employee who is no longer eligible, the app also releases that employee's advance allocations.
+- All salary items and their lines.
+- All advance allocations made in the run.
+- All salary payments for the run and their cash and bank entries, including reversal entries.
+- All payslip records for the run.
+- The payroll period itself.
 
-### 9.3 Excluded employees and review flags
+What stays and what changes:
 
-- **Excluded from calculation** appears in a yellow note above the table. The usual reason is **Missing salary**: the employee has no salary revision for this month. Add the salary revision and recalculate.
+- Advances stay. The allocations removed from the run become outstanding again.
+- Other runs, employees and reports are not changed.
+
+Rules:
+
+- Super Admin, CEO, HR Officer and Accounts Officer can delete a run (permission `payroll.prepare` or `payroll.finalize`).
+- You must enter a reason.
+- This action cannot be undone. There is no restore button.
+- After you fix the data, click **Run payroll** for the same month again.
+
+### 9.4 Excluded employees and review flags
+
+- **Excluded from calculation** appears in a yellow note above the table. The usual reason is **Missing salary**: the employee has no salary revision for this month. Add the salary revision, delete the run and run payroll again.
 - **Flags** appear on item rows:
-  - **Mid-month join**, **Mid-month leave**: the employee joined or left during the month. The app does not guess a part-month salary. Add a manual adjustment if a part salary is due.
-  - **Salary changed in period**: a salary revision started or ended inside the month. Check the amount and adjust if needed.
-  - **Review adjustments**: a manual adjustment exists and the basic salary changed. Check it.
-  - **Negative net**: deductions are larger than earnings. Fix the lines before you finalize.
+  - **Mid-month join**, **Mid-month leave**: the employee joined or left during the month. The app does not guess a part-month salary. Check the salary and dates.
+  - **Salary changed in period**: a salary revision started or ended inside the month. Check the amount.
+  - **Negative net**: deductions are larger than earnings. The run stops.
   - **Missing salary**: listed in the excluded note.
-
-### 9.4 Add or remove manual adjustments
-
-Manual adjustments cover overtime, bonus, arrears, unpaid leave, penalties and other one-off amounts.
-
-1. Expand the employee row with **Details**.
-2. In **Add manual adjustment**, enter a description.
-3. Choose **Earning** or **Deduction**.
-4. Choose a category.
-5. Enter an amount greater than zero.
-6. Enter a reason. The reason is required.
-7. Click **Add adjustment**.
-
-To remove a manual adjustment while the period is still **Calculated**, click **Remove**, enter a reason, and confirm.
-
-Manual adjustments are kept when you recalculate. They lock when the payroll is finalized.
 
 ### 9.5 Advance deduction (automatic)
 
-You do not need to allocate advances by hand. When the app calculates the period, it deducts each open advance of the employee automatically:
+You do not need to allocate advances by hand. When you run payroll for the month, the app deducts each open advance of the employee automatically:
 
 - Oldest advance first.
 - Up to the outstanding advance amount.
 - Up to the net salary (earnings minus normal deductions). The net payable never goes below zero because of an advance.
-- Only advances dated on or before the period end date.
-
-To change the automatic amount while the period is **Calculated**:
-
-1. Expand the employee row with **Details**.
-2. Find **Advance allocation**. Each open advance shows its principal, outstanding amount and maximum you can allocate.
-3. Type a different amount and click **Save**.
-4. To skip an advance, click **Release** and enter a reason. The app does not add that advance again when you recalculate.
+- Only advances dated on or before the month end.
 
 Rules:
 
 - The total of all active allocations and repayments for an advance cannot be more than the advance amount.
 - An advance can be allocated only to the salary item of the same employee.
-- Allocations lock when the period is finalized.
-- When you reopen a period, its allocations are released. Click **Recalculate payroll** to deduct them again.
-
-### 9.6 Confirm and finalize
-
-Do this on a **Calculated** period. Any role with finalize permission can do it: Super Admin, CEO, HR Officer or Accounts Officer.
-
-1. Check the totals, excluded employees and flags.
-2. Click **Finalize payroll**.
-3. The confirmation window shows the employee count, net payable, excluded employees and flags.
-4. Tick **I checked the totals, excluded employees and flags**.
-5. Click **Finalize payroll**.
-
-This single confirmation is the final step. There is no approval.
-
-After finalization:
-
-- Figures, lines and advance allocations are locked.
-- Payment recording and payslips become available.
-- The status becomes **Finalized**.
-
-Finalization is blocked if any active item has a negative net payable or if the period has no active salary items. A second finalize on the same period is rejected.
-
-### 9.7 Close the period
-
-You can close a period only after all active salary items are fully paid.
-
-1. Click **Close period**.
-2. Confirm.
-
-The status becomes **Closed**. No more payments, voids, allocations or payroll changes are allowed. You can still open and print payslips.
-
-### 9.8 Reopen a run for editing
-
-Super Admin, CEO, HR Officer or Accounts Officer with the reopen permission can do this.
-
-1. Open the run from **Payroll** with **Open**.
-2. Click **Reopen run**.
-3. Enter the reason and confirm.
-
-Rules:
-
-- Reopen works for a **Finalized** or **Closed** run.
-- All posted salary payments are voided and reversed in the cash ledger automatically.
-- Active salary advance allocations are released and become outstanding again.
-- Active payslips are marked as superseded. The next payslip opening creates a new version.
-- The status returns to **Calculated**. Edit salary, adjustments or advances, then click **Run payroll** for the same month again to recalculate, pay and close.
-- The app counts every reopen on the run.
-
-### 9.9 Delete a payroll period permanently
-
-Use this only when the whole period must be removed, for example a duplicate month or test data.
-
-1. Open the payroll period.
-2. Click **Delete period** (red button in the page header).
-3. Read the warning. It lists everything that will be removed.
-4. Type a reason for deletion. The reason is required.
-5. Click **Delete period** to confirm.
-
-What the app deletes from the database for that period:
-
-- All salary items and their lines (salary, components, manual adjustments).
-- All advance allocations made in the period.
-- All salary payments for the period and their cash and bank entries, including reversal entries.
-- All payslip records for the period.
-- The payroll period itself.
-
-What stays and what changes:
-
-- Advances stay. The allocations removed from the period become outstanding again.
-- Other periods, employees and reports are not changed.
-
-Rules:
-
-- Super Admin, CEO, HR Officer and Accounts Officer can delete a period (permission `payroll.prepare` or `payroll.finalize`).
-- You must enter a reason.
-- This works in any status, including Finalized and Closed. This action cannot be undone. There is no restore button.
-- For normal corrections in a finalized period, use **Reopen period** instead. Delete only when you are sure.
+- To change an advance deduction, delete the run for that month, fix the advance, then run payroll again.
 
 ---
 
 ## 10. Salary payments (HR, Accounts, CEO or Admin)
 
-Payments are recorded only for a **Finalized** period.
+Every salary payment is created by **Run payroll** (section 9.1). There is no separate payment step. The app records one full payment for every active employee and posts one cash-out entry to the account you choose. Payment numbers look like `PAY-202612-0001`.
 
-### 10.1 Pay salaries
+To correct a payment, delete the payroll run and run payroll again for the month (section 9.3). The app removes the payment and its cash entry, and returns any advance deduction to outstanding.
 
-**Normal way: Run payroll pays everyone automatically.** When you click **Run payroll** on the **Payroll** page, the app pays every active employee from the account you choose and posts the salary payments. See section 9.1.
-
-To pay again or pay by hand, use one of these two ways while the run is Finalized:
-
-**Pay all salaries (normal way)**
-
-1. Open the finalized period.
-2. Click **Pay all salaries**.
-3. Check the employee count and total outstanding.
-4. Set the **Payment date**, **Payment method** and **Cash or bank account**.
-5. For cheque or bank transfer, enter the **Reference number**. It is required.
-6. Add notes if needed, then confirm.
-
-The app records one full payment for every employee who still has outstanding salary. Payment numbers look like `PAY-202612-0001`.
-
-**Pay one employee**
-
-1. On the payroll worksheet, expand the employee row and click **Record payment**.
-2. Enter the **Amount**. A part payment is allowed. The amount cannot be more than the outstanding salary.
-3. Set the **Payment date**, **Payment method** and **Cash or bank account**.
-4. For cheque or bank transfer, enter the **Reference number**. It is required.
-5. Add notes if needed, then click **Record payment**.
-
-Open **Payments** to see all payments. Recording is done from the payroll worksheet. Each payment posts one cash-out entry to the selected account.
-
-- Items show **Unpaid**, **Partially paid** or **Paid**.
-- You can record several part payments for the same employee.
-- Overpayment is blocked.
-
-### 10.2 Void a payment
-
-A payment can be voided only while the period is **Finalized**.
-
-- On the worksheet or on the **Payments** page, click **Void**.
-- Enter a reason and confirm.
-
-The app posts a reversing cash-in entry. The payment stays in history as **Voided**. The amount becomes outstanding again and can be paid again. Close the period only after all items are paid again.
-
-### 10.3 Payments page
+### 10.1 Payments page
 
 **Payments** lists every salary payment with filters for status and method, plus search. Roles with export permission can click **Export CSV**.
+
+![Payments page with search, status and method filters, and Export CSV. This workspace has no salary payments yet.](assets/user-guide/15-payments.png)
 
 ---
 
 ## 11. Payslips (HR, CEO, Accounts, Admin, Manager, Viewer)
 
-Payslips come from finalized salary items.
+Payslips come from paid salary items.
 
 1. Open **Payslips**. Items are grouped by payroll period.
 2. Click **Generate payslip** or **Open payslip** for an employee.
@@ -631,7 +522,9 @@ Rules:
 - Slip numbers look like `SLIP-2026-12-EMP-0001-V1`.
 - Regenerating keeps the old version as **Superseded** and creates the next version.
 - A payslip never changes when a later salary revision is added.
-- If the period is reopened, active slips become superseded and you can print a new version later.
+- If you delete the payroll run, its payslip records are removed too. Run payroll again to make new slips.
+
+![Payslips page. Payroll must be run before a slip appears; this workspace has no generated slips yet.](assets/user-guide/16-payslips.png)
 
 ---
 
@@ -639,16 +532,17 @@ Rules:
 
 The Dashboard shows:
 
-- Latest finalized payroll cost, with employee count and period end date.
+- Latest payroll cost, with employee count and period end date.
 - Active employees count.
-- Unpaid salary (finalized periods).
+- Unpaid salary.
 - Paid this month.
 - Outstanding advances.
-- A yellow note when calculated payroll periods are ready to finalize.
 - Recent payroll periods with status, employee count and net payable.
 - Shortcut buttons such as **Register employee**, **Open payroll runs** and **Record advance** when your role can use them.
 
-Only posted and finalized records count toward money figures.
+Only posted payroll records count toward money figures.
+
+The dashboard screenshot is in section 6 above. Its count and amount values are masked.
 
 ---
 
@@ -660,13 +554,31 @@ Open **Reports** and choose a report in the **Report** list. Each report has its
 | --- | --- | --- |
 | **Payroll register** | Every active item of one period: basic, earnings, deductions, advances, net, paid, outstanding, payment status | Period |
 | **Payroll cost summary** | Totals for one period grouped by department or site | Period, group by |
-| **Unpaid salary** | Items in finalized periods that still have money to pay | Period or all finalized periods |
+| **Unpaid salary** | Items in paid runs that still have money to pay | Period or all payroll periods |
 | **Statutory deductions** | Deduction lines for statutory components (for example Income Tax, EOBI) in one period | Period |
 | **Outstanding advances** | Advances that are not fully paid back, with days open | None |
 | **Salary payments register** | All salary payments in a date range, with posted and voided totals | From, To |
 | **Cash account statement** | Opening balance, money in, money out, running balance and closing balance for one account | Account, From, To |
 | **Salary revision history** | Salary revisions with basic, components and totals | Employee, effective date range |
 | **Employee directory** | All employees with department, site, type and status | None |
+
+![Payroll register report.](assets/user-guide/17-report-payroll-register.png)
+
+![Outstanding advances report.](assets/user-guide/18-report-outstanding-advances.png)
+
+![Payroll cost summary report.](assets/user-guide/19-report-cost-summary.png)
+
+![Unpaid salary report.](assets/user-guide/20-report-unpaid-salary.png)
+
+![Statutory deductions report.](assets/user-guide/21-report-statutory-deductions.png)
+
+![Salary payments register report, including its date filters.](assets/user-guide/22-report-payment-register.png)
+
+![Cash account statement report, including account and date filters.](assets/user-guide/23-report-cash-statement.png)
+
+![Salary revision history report.](assets/user-guide/24-report-salary-revisions.png)
+
+![Employee directory report.](assets/user-guide/25-report-employee-directory.png)
 
 
 
@@ -689,9 +601,15 @@ Open **Settings**. Tabs appear based on your permission.
 
 Starter components: House Rent, Conveyance, Site Allowance, Other Allowance, Income Tax, EOBI, Other Deduction.
 
+![Salary components settings. Component values are masked.](assets/user-guide/26-settings-components.png)
+
+![Add salary component dialog. Set its code, name, type, calculation method, defaults, statutory status, and active status.](assets/user-guide/27-add-component-dialog.png)
+
 ### 14.2 Company details
 
 Enter **Company name** and **Company address**. They appear on payslips and use the company name in reports. Click **Save company details**.
+
+![Company details settings with the company name and address fields.](assets/user-guide/28-company-details.png)
 
 ### 14.3 Users and roles
 
@@ -700,6 +618,10 @@ Enter **Company name** and **Company address**. They appear on payslips and use 
 - Permissions are the union of the ticked roles.
 - The last Super Admin cannot be removed.
 - Role changes apply after the user reloads the page.
+
+![Users and roles list. Account details are masked.](assets/user-guide/29-settings-users.png)
+
+![Assign roles dialog. Select the roles and save. This screenshot was closed with Cancel and made no changes.](assets/user-guide/30-assign-roles-dialog.png)
 
 ---
 
@@ -719,10 +641,10 @@ Money rules:
 - Rounding is to 2 decimals, round half up.
 - Net payable = basic + earning components + earning adjustments − deduction components − deduction adjustments − advances allocated.
 - Advance outstanding = principal − active salary allocations − active direct repayments.
-- Finalized payroll never changes. Add a new salary revision instead.
-- A negative net payable blocks finalization.
-- Advances and payments are not hard-deleted one by one; use void or reversal. Their history stays.
-- There are two hard deletes: **Delete employee** on an employee profile, and **Delete period** on a payroll period. Each removes the record and all linked records and requires a reason.
+- A paid payroll run never changes. To correct it, delete the run and run payroll again.
+- A negative net payable stops the payroll run.
+- Advances are not hard-deleted one by one; use void or reversal. Their history stays. Payroll payments are removed only when you delete the whole run.
+- There are two hard deletes: **Delete employee** on an employee profile, and **Delete run** on a payroll run. Each removes the record and all linked records and requires a reason.
 
 ---
 
@@ -732,19 +654,19 @@ Money rules:
 Your role does not have the permission. Ask the Admin to add the right role in Settings > Users and roles, then reload the page.
 
 **Why is the Payroll runs list empty?**
-No period has been created yet. HR or Admin must click **Create payroll period**.
+No payroll has been run yet. Open **Payroll**, choose a month and click **Run payroll**.
 
 **Why is an employee missing from my payroll calculation?**
 Check three things: the employee must be **Active**, joined on or before the period end, and have a salary revision effective on the period end date. The excluded note names employees without salary.
 
-**How do I pay half the salary this month?**
-Record a part payment for half the amount. The item becomes **Partially paid** with the rest outstanding. You can pay the rest later.
+**Can I pay part of a salary?**
+No. Run payroll pays each employee the full net salary in one payment. Pay any extra amount as an advance, or fix the salary first.
 
-**How do I correct a finalized payroll?**
-Reopen it (no posted payment may exist). Void payments first if needed. After reopen, fix the issue, recalculate, then finalize again.
+**How do I correct a payroll run?**
+Open the run, click **Delete run**, enter a reason, fix the data, then run payroll again for the month.
 
 **How do I correct a wrong payment?**
-Void the payment with a reason while the period is finalized. Then record the correct payment.
+Delete the payroll run and run payroll again. The app reverses the old payment automatically.
 
 **How do I delete an advance?**
 You do not delete it. Void it with a reason. It stays in history with a reversing cash entry.
@@ -752,11 +674,11 @@ You do not delete it. Void it with a reason. It stays in history with a reversin
 **How do I delete an employee?**
 Open the employee profile, click **Delete employee**, enter a reason and confirm. This removes the employee and all linked records permanently. For a normal exit, use **Change status** to **Resigned** or **Terminated** instead, so history stays.
 
-**How do I delete a payroll period?**
-Open the payroll period, click **Delete period**, enter a reason and confirm. This removes the period and all linked records permanently. For a normal correction in a finalized period, use **Reopen period** instead.
+**How do I delete a payroll run?**
+Open the run, click **Delete run**, enter a reason and confirm. This removes the run and all linked records permanently. Then you can run payroll again for the month.
 
 **Can I change last month's salary?**
-No. Last month's finalized payroll never changes. Add a new salary revision with a new effective date; new payroll runs use it.
+No. Last month's paid payroll run never changes. Add a new salary revision with a new effective date; new payroll runs use it.
 
 **What if the app shows "Session expired"?**
 Sign in again.
@@ -785,11 +707,10 @@ Reports export CSV. Open the CSV file in Excel.
 
 - Give each person their own account. Do not share the Admin account.
 - Keep the Super Admin role for the owner or one trusted person.
-- One trained person can run the full month. Add a second person only if you want a second check before finalize.
-- Check the excluded list and flags before you finalize.
+- One trained person can run the full month.
+- Check the excluded list and flags after each run. If something is wrong, delete the run and run it again.
 - Void wrong entries with a clear reason; never try to hide a mistake.
 - Export a payroll register and cash statement each month for your records.
-- Before you close a period, check that every item shows **Paid**.
 - Sign out when you leave a shared computer.
 
 ---
@@ -799,14 +720,10 @@ Reports export CSV. Open the CSV file in Excel.
 **One person can tick every line: HR Officer, Accounts Officer, CEO or Admin**
 - [ ] Register new employees and set their salary revisions.
 - [ ] Record advances and repayments.
-- [ ] Create the month's payroll period and calculate it.
-- [ ] Check the excluded list and all flags.
-- [ ] Add manual adjustments where needed.
-- [ ] Allocate advances.
-- [ ] Confirm and finalize the payroll.
-- [ ] Record salary payments (full or part).
+- [ ] Set salary revisions and record advances.
+- [ ] Open Payroll and click **Run payroll** for the month.
+- [ ] Check the run, the excluded list and all flags.
 - [ ] Print payslips.
-- [ ] Check that every item is **Paid**, then close the period.
 - [ ] Export the payroll register and the cash account statement.
 
 **Admin**
@@ -820,13 +737,29 @@ Reports export CSV. Open the CSV file in Excel.
 - No email sending from the app (no self-service payslips). The **Forgot password?** flow sends its reset email through Supabase Auth, so the app address must be in the Supabase redirect list and email delivery must work.
 - Payslips print through the browser only; there is no direct PDF download button.
 - Reports export CSV only, not Excel or PDF.
-- There is no payroll approval step. You confirm and finalize in one step. A finalized period can be reopened only before any salary payment is posted.
-- Deleting an employee or a payroll period is permanent. There is no restore button.
-- No automatic part-month calculation for joining or leaving mid-month. Use a manual adjustment.
+- Payroll is one shot. There is no approval, finalize or reopen step. To correct a run, delete it and run payroll again.
+- Deleting an employee or a payroll run is permanent. There is no restore button.
+- No automatic part-month calculation for joining or leaving mid-month. The run flags the employee. Delete the run and adjust the salary revision before running again.
 - Password reset links need the Supabase redirect URL and email setup. The fallback is an Admin reset from the Supabase dashboard.
 - Cash and bank accounts are set up by the owner at installation (Main Cash and Bank Account). There is no screen to add accounts yet.
 - Daily Expense, Materials/Fuel and Vehicle modules are separate projects and are not in this app.
 
 ### Screenshot coverage
 
-The annotated screenshots in this guide were captured from the running application with the browser automation tool. They cover the sign-in, create account, and reset password screens. The employee, advances, payroll, payments, payslips, reports, dashboard, and settings steps above describe the current interface, but do not yet have captured screenshots. Capturing those screens requires a permitted signed-in guide account with representative records; the screenshot session used for this guide was not signed in.
+The annotated screenshots in section 20 were captured from the running application with agent-browser. Red boxes and numbers point to screen controls; read the nearby labels and captions to follow each step. Employee names, contact details, account identities, and payroll amounts are masked in the screenshots.
+
+This signed-in workspace has employees and advances, but no payroll runs. The guide includes screenshots of the available payroll setup, payment, payslip, and report pages. Payroll-period detail, payment entry, and generated payslip screens require a payroll run, so those screens are described in the walkthrough but are not shown with fabricated records.
+
+## 20. Visual walkthrough and annotated screenshots
+
+The screenshots are embedded beside the relevant instructions in sections 3, 6–14. Use these links to open an individual full-size image:
+
+- Sign in: [01](assets/user-guide/01-sign-in.png)
+- Create account: [02](assets/user-guide/02-create-account.png)
+- Password reset: [03](assets/user-guide/03-password-reset.png)
+- Dashboard and navigation: [04](assets/user-guide/04-dashboard.png)
+- Employee list, registration, profile, salary history, employee advances, and payroll history: [05](assets/user-guide/05-employees.png), [06](assets/user-guide/06-employee-registration.png), [07](assets/user-guide/07-employee-profile.png), [08](assets/user-guide/08-salary-history.png), [09](assets/user-guide/09-salary-revision-dialog.png), [10](assets/user-guide/10-employee-advances.png), [11](assets/user-guide/11-employee-payroll-history.png)
+- Advances and repayment: [12](assets/user-guide/12-advances.png), [13](assets/user-guide/13-record-advance-dialog.png), [31](assets/user-guide/31-advance-detail.png), [32](assets/user-guide/32-record-repayment-dialog.png), [33](assets/user-guide/33-void-advance-dialog.png)
+- Payroll, payments, and payslips: [14](assets/user-guide/14-run-payroll.png), [15](assets/user-guide/15-payments.png), [16](assets/user-guide/16-payslips.png)
+- Reports: [17 Payroll register](assets/user-guide/17-report-payroll-register.png), [18 Outstanding advances](assets/user-guide/18-report-outstanding-advances.png), [19 Payroll cost summary](assets/user-guide/19-report-cost-summary.png), [20 Unpaid salary](assets/user-guide/20-report-unpaid-salary.png), [21 Statutory deductions](assets/user-guide/21-report-statutory-deductions.png), [22 Salary payments register](assets/user-guide/22-report-payment-register.png), [23 Cash account statement](assets/user-guide/23-report-cash-statement.png), [24 Salary revision history](assets/user-guide/24-report-salary-revisions.png), [25 Employee directory](assets/user-guide/25-report-employee-directory.png)
+- Settings: [26 Salary components](assets/user-guide/26-settings-components.png), [27 Add component](assets/user-guide/27-add-component-dialog.png), [28 Company details](assets/user-guide/28-company-details.png), [29 Users and roles](assets/user-guide/29-settings-users.png), [30 Assign roles](assets/user-guide/30-assign-roles-dialog.png)

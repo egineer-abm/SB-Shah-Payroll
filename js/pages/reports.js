@@ -92,7 +92,7 @@ export async function renderReports(container, params, query, ctx) {
       }, { basic: 0, earnings: 0, deductions: 0, advances: 0, net: 0, paid: 0 });
       const outstanding = totals.net - totals.paid;
 
-      const selectHtml = `<div class="field"><label for="report-period">Payroll period</label><select class="select" id="report-period" name="period" style="min-width:220px">${optionsHtml(periods.map((period) => ({ value: period.id, label: `${period.name} (${humanStatus(period.status)})` })), selected.id)}</select></div><button class="btn" type="submit">Apply</button>`;
+      const selectHtml = `<div class="field"><label for="report-period">Payroll period</label><select class="select" id="report-period" name="period" style="min-width:220px">${optionsHtml(periods.map((period) => ({ value: period.id, label: `${period.name} (${['finalized', 'closed'].includes(period.status) ? 'Paid' : humanStatus(period.status)})` })), selected.id)}</select></div><button class="btn" type="submit">Apply</button>`;
       const tableHeadHtml = '<th>Employee</th><th>Code</th><th>Department</th><th class="num">Basic</th><th class="num">Earnings</th><th class="num">Deductions</th><th class="num">Advances</th><th class="num">Net payable</th><th class="num">Paid</th><th class="num">Outstanding</th><th>Payment status</th>';
       const rowsHtml = items.map((item) => `
         <tr>
@@ -319,7 +319,7 @@ export async function renderReports(container, params, query, ctx) {
       });
       container.querySelector('#report-filters').innerHTML = `
         <form id="report-cost-form" class="row" style="gap:8px; align-items:end">
-          <div class="field"><label for="report-period">Payroll period</label><select class="select" id="report-period" name="period" style="min-width:220px">${optionsHtml(periods.map((period) => ({ value: period.id, label: `${period.name} (${humanStatus(period.status)})` })), selected.id)}</select></div>
+          <div class="field"><label for="report-period">Payroll period</label><select class="select" id="report-period" name="period" style="min-width:220px">${optionsHtml(periods.map((period) => ({ value: period.id, label: `${period.name} (${['finalized', 'closed'].includes(period.status) ? 'Paid' : humanStatus(period.status)})` })), selected.id)}</select></div>
           <div class="field"><label for="report-group">Group by</label><select class="select" id="report-group" name="group">${optionsHtml([{ value: 'department', label: 'Department' }, { value: 'site', label: 'Site or project' }], groupBy)}</select></div>
           <button class="btn" type="submit">Apply</button>
         </form>`;
@@ -335,7 +335,7 @@ export async function renderReports(container, params, query, ctx) {
       const periods = (await fetchRows('salary_periods', { orderBy: 'start_date', ascending: false }))
         .filter((period) => ['finalized', 'closed'].includes(period.status));
       if (!periods.length) {
-        container.innerHTML = `${baseHead}${emptyState('No finalized payroll yet', 'Finalize a payroll period to see unpaid salary.')}`;
+        container.innerHTML = `${baseHead}${emptyState('No payroll runs yet', 'Run payroll for a month to see unpaid salary.')}`;
         wireReportType();
         return;
       }
@@ -383,7 +383,7 @@ export async function renderReports(container, params, query, ctx) {
       });
       container.querySelector('#report-filters').innerHTML = `
         <form id="report-unpaid-form" class="row" style="gap:8px; align-items:end">
-          <div class="field"><label for="report-period">Payroll period</label><select class="select" id="report-period" name="period" style="min-width:220px">${optionsHtml(periods.map((period) => ({ value: period.id, label: `${period.name} (${humanStatus(period.status)})` })), onlyPeriod?.id || '', 'All finalized periods')}</select></div>
+          <div class="field"><label for="report-period">Payroll period</label><select class="select" id="report-period" name="period" style="min-width:220px">${optionsHtml(periods.map((period) => ({ value: period.id, label: `${period.name} (${['finalized', 'closed'].includes(period.status) ? 'Paid' : humanStatus(period.status)})` })), onlyPeriod?.id || '', 'All payroll periods')}</select></div>
           <button class="btn" type="submit">Apply</button>
         </form>`;
       container.querySelector('#report-unpaid-form').addEventListener('submit', (event) => {
@@ -448,7 +448,7 @@ export async function renderReports(container, params, query, ctx) {
       });
       container.querySelector('#report-filters').innerHTML = `
         <form id="report-statutory-form" class="row" style="gap:8px; align-items:end">
-          <div class="field"><label for="report-period">Payroll period</label><select class="select" id="report-period" name="period" style="min-width:220px">${optionsHtml(periods.map((period) => ({ value: period.id, label: `${period.name} (${humanStatus(period.status)})` })), selected.id)}</select></div>
+          <div class="field"><label for="report-period">Payroll period</label><select class="select" id="report-period" name="period" style="min-width:220px">${optionsHtml(periods.map((period) => ({ value: period.id, label: `${period.name} (${['finalized', 'closed'].includes(period.status) ? 'Paid' : humanStatus(period.status)})` })), selected.id)}</select></div>
           <button class="btn" type="submit">Apply</button>
         </form>`;
       container.querySelector('#report-statutory-form').addEventListener('submit', (event) => {

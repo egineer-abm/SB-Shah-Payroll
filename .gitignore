@@ -29,3 +29,5 @@ skills-lock.json
 .agents/skills/
 .vercel
 assets/user-guide/
+!assets/user-guide/
+!assets/user-guide/*.png

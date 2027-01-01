@@ -22,8 +22,8 @@ Legend: `[x]` done, `[-]` in progress / partial verification, `[ ]` not started.
 - **Auth and access:** sign up, sign in, sign out, forgot-password reset email and set-new-password screen, config setup screen, first-admin claim (`bootstrap_first_admin` only when no roles exist), role assignment by Super Admin, permission-guarded nav/routes, no-access screen.
 - **Employees first:** register/list/search/filter employees with basic and gross salary in one step, profile, edit, status change, permanent delete with all linked records, restricted identity and bank tables, salary revisions with effective dates and component snapshots, history timeline.
 - **Advances:** create/void, cash account posting, allocation to payroll, direct repayment, advance detail, max allocatable and outstanding logic.
-- **Payroll:** one-click **Run payroll** for a month (create, calculate, deduct open advances, finalize, pay all salaries from the chosen account, close), run details with manual adjustments and advance override or release, reopen a finalized or closed run (voids payments and releases advances), permanent run delete with all linked records.
-- **Payments:** pay all salaries in one step or pay one employee, void payments, cash/bank ledger entries, paid/partial/unpaid status.
+- **Payroll:** one-shot **Run payroll** for a month (create, calculate, deduct open advances, pay all salaries from the chosen account, mark the run paid). There are no payroll stages in the UI (no calculate, finalize, pay, close or reopen controls). The run page is view-only with Delete run, which removes the run and all linked records so the month can be run again.
+- **Payments:** payments are created by Run payroll. The Payments page lists them with filters and CSV export; to correct a payment, delete the run and run payroll again.
 - **Payslips:** printable versioned salary slips, supersede on regenerate, draft watermark.
 - **Reports:** payroll register, payroll cost summary (department/site), unpaid salary, statutory deductions, outstanding advances, salary payments register, cash account statement, salary revision history, employee directory; CSV export.
 - **Settings:** company details, salary components, users and roles, payment methods.
@@ -58,7 +58,7 @@ Legend: `[x]` done, `[-]` in progress / partial verification, `[ ]` not started.
 ## Known limits
 
 - Salary item totals are calculated on the server; UI helpers mirror them only for salary preview.
-- Payroll has no approval step; it is confirmed and finalized in one step. Creation calculates the period and deducts open advances automatically. Period numbers use fixed code prefixes.
+- Payroll has no approval step and no stages. **Run payroll** does the whole month in one action. Period numbers use fixed code prefixes.
 - No out-of-order period block override.
 - Payslips print via browser; no downloadable PDF file.
 - No file uploads (photo/documents/proof).

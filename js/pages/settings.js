@@ -206,7 +206,7 @@ export async function renderSettings(container, params, query, ctx) {
     return;
   }
   container.innerHTML = `
-    ${head('Assign roles to accounts. HR prepares and submits payroll, the CEO approves, Accounts finalizes and pays.')}
+    ${head('Assign roles to accounts. Payroll is one action: Run payroll pays every active employee for the month.')}
     <div class="inline-note" style="margin-bottom:14px">
       New users create an account on the sign-in screen first. Their account appears here with no role until you assign one.
     </div>

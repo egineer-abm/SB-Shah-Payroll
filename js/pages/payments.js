@@ -1,5 +1,5 @@
-import { rpc, fetchRows } from '../lib/api.js';
-import { escapeHtml, emptyState, loadingHtml, optionsHtml, confirmAction, toast } from '../lib/dom.js';
+import { fetchRows } from '../lib/api.js';
+import { escapeHtml, emptyState, loadingHtml, optionsHtml } from '../lib/dom.js';
 import { money, formatDate, todayKarachi, toCsv, downloadCsv } from '../lib/format.js';
 import { statusBadge, paymentMethodLabel } from '../lib/ui.js';
 
@@ -32,7 +32,6 @@ export async function renderPayments(container, params, query, ctx) {
 
   const state = { search: query.search || '', status: query.status || '', method: query.method || '' };
   const canExport = ctx.access.can('payroll.export');
-  const canPay = ctx.access.can('payroll.pay');
 
   const render = () => {
     const term = state.search.trim().toLowerCase();
@@ -56,14 +55,14 @@ export async function renderPayments(container, params, query, ctx) {
         <td>${escapeHtml(payment.cash_accounts?.name || '')}</td>
         <td>${escapeHtml(payment.reference_no || '—')}</td>
         <td>${statusBadge(payment.status)}</td>
-        <td class="actions">${payment.status === 'posted' && canPay && payment.salary_periods?.status === 'finalized' ? `<button type="button" class="btn btn-sm btn-danger" data-void-payment="${escapeHtml(payment.id)}">Void</button>` : ''}</td>
+        <td class="actions"></td>
       </tr>`).join('');
 
     container.innerHTML = `
       <div class="page-head">
         <div>
           <h1>Salary payments</h1>
-          <p class="page-sub">Every posted payment links to one cash-out entry. Voided payments stay visible with their reversal.</p>
+          <p class="page-sub">Every posted payment links to one cash-out entry. To correct a payroll run, delete the run and run payroll again for the month.</p>
         </div>
         <div class="page-actions">
           ${canExport ? '<button type="button" class="btn" id="export-payments">Export CSV</button>' : ''}
@@ -85,7 +84,7 @@ export async function renderPayments(container, params, query, ctx) {
             <thead><tr><th>Payment</th><th>Date</th><th>Employee</th><th>Period</th><th class="num">Amount</th><th>Method</th><th>Account</th><th>Reference</th><th>Status</th><th></th></tr></thead>
             <tbody>${rows || '<tr><td colspan="10" class="empty-cell">No payments match these filters.</td></tr>'}</tbody>
           </table>
-        </div>` : emptyState('No salary payments yet', 'Finalize a payroll period and record payments from the worksheet.')}`;
+        </div>` : emptyState('No salary payments yet', 'Run payroll for a month to pay salaries. Payments appear here.')}`;
 
     const search = container.querySelector('#payment-search');
     search.addEventListener('input', () => {
@@ -111,25 +110,6 @@ export async function renderPayments(container, params, query, ctx) {
         payment.cash_accounts?.name || '', payment.reference_no || '', payment.status,
       ]);
       downloadCsv(`salary-payments-${todayKarachi()}.csv`, toCsv(headers, csvRows));
-    });
-    container.querySelectorAll('[data-void-payment]').forEach((button) => {
-      button.addEventListener('click', async () => {
-        const result = await confirmAction({
-          title: 'Void this salary payment?',
-          message: 'This posts a cash-in reversal and returns the amount to outstanding salary. The payment stays in history as voided.',
-          confirmLabel: 'Void payment',
-          danger: true,
-          requireReason: true,
-        });
-        if (!result.confirmed) return;
-        try {
-          await rpc('void_salary_payment', { p_payment_id: button.dataset.voidPayment, p_reason: result.reason });
-          toast('Payment voided and reversed in the cash ledger.', 'success');
-          ctx.reload();
-        } catch (error) {
-          toast(error.message, 'error');
-        }
-      });
     });
   };
   render();
