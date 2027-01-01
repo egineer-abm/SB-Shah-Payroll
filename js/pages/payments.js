@@ -1,4 +1,4 @@
-import { rpc, fetchRows, logExport } from '../lib/api.js';
+import { rpc, fetchRows } from '../lib/api.js';
 import { escapeHtml, emptyState, loadingHtml, optionsHtml, confirmAction, toast } from '../lib/dom.js';
 import { money, formatDate, todayKarachi, toCsv, downloadCsv } from '../lib/format.js';
 import { statusBadge, paymentMethodLabel } from '../lib/ui.js';
@@ -111,7 +111,6 @@ export async function renderPayments(container, params, query, ctx) {
         payment.cash_accounts?.name || '', payment.reference_no || '', payment.status,
       ]);
       downloadCsv(`salary-payments-${todayKarachi()}.csv`, toCsv(headers, csvRows));
-      logExport('salary_payments_register', { status: state.status, method: state.method, search: state.search }, csvRows.length);
     });
     container.querySelectorAll('[data-void-payment]').forEach((button) => {
       button.addEventListener('click', async () => {

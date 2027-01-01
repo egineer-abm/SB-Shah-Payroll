@@ -2,7 +2,7 @@
 
 Parent: Spec 03. Related: Spec 00 (schema conventions), Spec 01 (audit), Payroll 01 to 07.
 
-Implementation status (2026-12-26): Implemented with differences from this draft. The migrations in `supabase/migrations/` are authoritative; the "As-built data model" appendix at the end lists actual tables, columns and function signatures.
+Implementation status (2027-01-01): `audit_logs` and `write_audit` are removed by `0010_remove_audit_log.sql`; audit references below are historical. Update `0011_simple_run_payroll.sql` adds `run_payroll` and salary fields on `register_employee`. Implemented with differences from this draft. The migrations in `supabase/migrations/` are authoritative; the "As-built data model" appendix at the end lists actual tables, columns and function signatures.
 
 Conventions: UUID primary keys, `created_at`/`updated_at` timestamptz, `created_by`/`updated_by` user IDs, `NUMERIC(14,2)` for PKR money, dates for calendar dates, enums as PostgreSQL enums or check constraints, soft references never deleted when history exists. Migrations are in source control. Confirm table shapes against the existing cash ledger migration before build; adapt names only where the core schema already fixed them.
 

@@ -1,4 +1,4 @@
-import { fetchRows, logExport } from '../lib/api.js';
+import { fetchRows } from '../lib/api.js';
 import { escapeHtml, emptyState, loadingHtml, optionsHtml } from '../lib/dom.js';
 import { money, formatDate, todayKarachi, toCsv, downloadCsv, humanStatus, round2 } from '../lib/format.js';
 import { outstandingAdvance } from '../lib/validation.js';
@@ -16,9 +16,8 @@ const reportTypes = [
   { value: 'employees', label: 'Employee directory' },
 ];
 
-function exportCsv(name, headers, rows, meta) {
+function exportCsv(name, headers, rows) {
   downloadCsv(`${name}-${todayKarachi()}.csv`, toCsv(headers, rows));
-  logExport(name, meta, rows.length);
 }
 
 export async function renderReports(container, params, query, ctx) {

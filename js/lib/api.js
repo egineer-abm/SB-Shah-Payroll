@@ -40,10 +40,3 @@ export function newRequestId() {
   });
 }
 
-export async function logExport(reportName, filters, rowCount) {
-  try {
-    await rpc('log_report_export', { p_report: reportName, p_filters: filters || {}, p_row_count: rowCount });
-  } catch {
-    // Export is still useful if audit logging fails; the download continues.
-  }
-}

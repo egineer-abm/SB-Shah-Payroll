@@ -10,7 +10,6 @@ const icons = {
   payments: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v10H4z"/><path d="M8 11h8M12 7v10"/></svg>',
   payslips: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
   reports: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
-  audit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.4-3.2 7.7-8 9-4.8-1.3-8-4.6-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
   settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
   menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
   moon: '<svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 018.5 4 8.5 8.5 0 1020 15.5z"/></svg>',
@@ -61,8 +60,8 @@ function navGroups(access) {
   if (people.length) groups.push({ label: 'People', items: people });
 
   const payroll = [];
-  if (canAny('payroll.prepare', 'payroll.approve', 'payroll.finalize', 'payroll.pay', 'payroll.close', 'payroll.reopen', 'payroll.reports.view')) {
-    payroll.push({ href: '#/payroll', path: '/payroll', label: 'Payroll runs', icon: 'payroll' });
+  if (canAny('payroll.prepare', 'payroll.finalize', 'payroll.pay', 'payroll.close', 'payroll.reopen', 'payroll.reports.view')) {
+    payroll.push({ href: '#/payroll', path: '/payroll', label: 'Payroll', icon: 'payroll' });
   }
   if (canAny('payroll.pay', 'payroll.reports.view', 'payroll.salary.view')) payroll.push({ href: '#/payments', path: '/payments', label: 'Payments', icon: 'payments' });
   if (can('payroll.slips.view')) payroll.push({ href: '#/payslips', path: '/payslips', label: 'Payslips', icon: 'payslips' });
@@ -70,7 +69,6 @@ function navGroups(access) {
 
   const records = [];
   if (can('payroll.reports.view')) records.push({ href: '#/reports', path: '/reports', label: 'Reports', icon: 'reports' });
-  if (can('payroll.audit.view')) records.push({ href: '#/audit', path: '/audit', label: 'Audit log', icon: 'audit' });
   if (records.length) groups.push({ label: 'Records', items: records });
 
   if (canAny('payroll.settings', 'users.manage')) {

@@ -2,7 +2,7 @@
 
 Parent: Spec 03. Related: Payroll 02 (salary), Payroll 03 (advances), Payroll 05 (payments).
 
-Implementation status (2026-12-26): Implemented. Periods use calendar months with `period_code` `YYYY-MM`; creation rejects overlapping dates, but out-of-order calculation is not blocked and there is no override dialog. Lifecycle RPCs: `create_payroll_period`, `calculate_payroll_period`, `add/remove_payroll_adjustment`, `remove_draft_payroll_item`, `submit_payroll_period`, `approve_payroll_period`, `reject_payroll_period`, `finalize_payroll_period`, `reopen_payroll_period`, `close_payroll_period`. Approval is always one step (no approval-disabled setting). Calculation uses salary effective on the period end date, recalculates auto lines, keeps manual adjustments, and flags excluded employees, negative net and mid-period salary changes. Finalize locks the period and items, stores `last_calculation`, locks advance allocations, records a liability summary and is idempotent with a request key. Reopen requires a reason, is blocked when any salary payment exists, releases allocations and marks slips superseded. Close requires every item to be fully paid. Finalized/closed data is protected by RLS plus guard checks in functions and triggers.
+Implementation status (2026-12-27): Implemented with a simple pipeline. Periods use calendar months with `period_code` `YYYY-MM`; creation rejects overlapping dates, and the app calculates the new period at once. Lifecycle RPCs: `create_payroll_period`, `calculate_payroll_period`, `add/remove_payroll_adjustment`, `remove_draft_payroll_item`, `finalize_payroll_period`, `reopen_payroll_period`, `close_payroll_period`, `delete_payroll_period`. There is no submit, approve or reject step (`0007`). Calculation uses salary effective on the period end date, recalculates auto lines, keeps manual adjustments, deducts open advances automatically through `auto_allocate_advances` (oldest first, up to net salary; `0009`), and flags excluded employees, negative net and mid-period salary changes. Finalize locks the period and items, stores `last_calculation`, locks advance allocations, records a liability summary and is idempotent with a request key. Update `0011` adds `run_payroll(month, pay date, method, account)` for the one-click Payroll page: it creates the month, calculates, deducts advances, finalizes, pays all employees and closes in one transaction. Reopen (`0011`) works for finalized and closed runs: it voids posted salary payments with cash reversals, releases allocations, marks slips superseded and returns the run to calculated. Close requires every item to be fully paid. Finalized/closed data is protected by RLS plus guard checks in functions and triggers.
 
 ## Goal
 
@@ -23,11 +23,11 @@ Rules:
 | Status | Meaning | Allowed next |
 | --- | --- | --- |
 | `draft` | Period created, no calculated items | `calculated` (via Calculate) |
-| `calculated` | Items and lines exist and are editable | `calculated` (recalculate), `submitted` |
-| `submitted` | Waiting for approval, read-only for prepare role | `approved`, `calculated` (reject) |
-| `approved` | Approved, no edits, ready to finalize | `finalized`, `calculated` (approved cancel by approver with reason before finalize) |
+| `calculated` | Items and lines exist and are editable | `calculated` (recalculate), `finalized` (confirm and finalize) |
 | `finalized` | Liability recorded, items locked. Payments and slips allowed | `closed` (all items paid), `calculated` (reopen only when no posted payments) |
-| `closed` | Fully paid and locked. No more changes in MVP | None |
+| `closed` | Fully paid and locked. No more changes in MVP | `draft`/delete period only through permanent delete |
+
+There is no approval step (changed 2026-12-27 by request: no CEO approval; CEO can view, verify and edit records). The pipeline is `draft -> calculated -> finalized -> closed`.
 
 Rules:
 
@@ -65,7 +65,7 @@ Recalculation rules:
 - Re-running calculation is safe. It updates auto lines in place and keeps one item per employee, one auto line per component and one active allocation per advance.
 - Amounts already allocated are never applied twice.
 - Manual lines are not duplicated or silently deleted.
-- Recalculation is blocked in `submitted`, `approved`, `finalized` and `closed`.
+- Recalculation is blocked in `finalized` and `closed`.
 
 ## Manual adjustments
 
@@ -82,30 +82,27 @@ Rules:
 
 - Manual adjustments are allowed only while the period is `calculated` (or `draft` for none; no items before calculation).
 - Adding or removing an adjustment writes an audit event with actor, reason, old and new values.
-- Adjustments are approved as part of the whole payroll at submit/approve. No separate approval per line in MVP.
+- Adjustments lock when the payroll is finalized. No separate approval per line.
 - Categories for reporting are free text or a configured list per OD-17. MVP provides labels: overtime, bonus, arrears, unpaid_leave, penalty, other.
 - After finalization, corrections go to the next open period (for example an arrears earning or recovery deduction) and reference the original period in the description. Editing a finalized item directly is impossible.
 
-## Advance allocation in the worksheet
+## Advance deduction in the worksheet (automatic)
 
-- Each employee row expands to show outstanding advances: advance no, date, principal, outstanding, allocation input.
-- HR enters an allocation amount per advance up to outstanding. Save calls the allocation function per advance in one request with idempotency protection.
-- Allocations belong to the payroll item and are visible on the payslip.
-- Release allocation action reverses the allocation with reason before finalization.
-- If the employee has outstanding advances and none is allocated, the worksheet shows an information flag (not a block). Deduction is policy-driven under OD-01.
+- Calculation deducts open advances of the employee automatically (`auto_allocate_advances` in `0009`), oldest first, up to the outstanding advance amount and up to the net salary (earnings minus normal deductions). Only advances dated on or before the period end date are used.
+- An existing active allocation on the item is kept. An allocation the user released by hand is not added again on recalculation. Allocations released by a period reopen are added again on recalculation.
+- Each employee row expands to show outstanding advances: advance no, date, principal, outstanding, allocation input, Save and Release.
+- Changing the amount or clicking Release calls the allocation function or reverse function. Allocations belong to the payroll item and are visible on the payslip.
+- If the employee has outstanding advances that are not deducted (for example because net salary is zero or the user released them), the worksheet shows the allocation as zero or empty; deduction is policy-driven under OD-01.
 
 ## Approval
 
-- Submit: require status `calculated`, at least one active item, no `missing_salary` blockers? `missing_salary` employees are excluded and shown; HR confirms awareness via checkbox. Set status `submitted`, record actor/time, create notification for approvers.
-- Approve: permission `payroll.approve` (default CEO). Require status `submitted`. Block if any item has `negative_net` (unless OD-20 allows). Sets status `approved`, records actor/time, audit.
-- Reject: permission `payroll.approve`, reason required. Returns to `calculated`, stores rejection in audit, notifies HR.
-- Approval workflow toggle in settings follows OD-02. If the client disables approval, the default flow is `calculated -> finalized` directly by a role that holds both `payroll.finalize` and `payroll.approve`. Audit still records who finalized. Until OD-02 is confirmed, approval is enabled.
+Removed. There is no separate approval step. A user with `payroll.finalize` (Super Admin, CEO, HR Officer or Accounts Officer) reviews the calculated worksheet, confirms in the confirmation window and finalizes. The CEO can view, verify and edit records in every module except user management.
 
 ## Finalization
 
 `finalize_payroll_period(period_id, idempotency_key)` in one transaction:
 
-1. Lock period row. Require status `approved` (or `calculated` when approval is disabled).
+1. Lock period row. Require status `calculated`.
 2. Re-validate every active item: net payable >= 0 (unless OD-20 says otherwise), totals equal line sums, allocations valid and within outstanding.
 3. Snapshot finalized values. Set items active and locked. Set period `finalized`, actor/time.
 4. Advance allocations for this period become locked (no reversal outside reopen or correction flow).
@@ -166,6 +163,6 @@ Closed periods and periods with payments are not reopened in MVP. Corrections go
 
 ## Done when
 
-- Periods run through draft, calculated, submitted, approved, finalized and closed end to end.
+- Periods run through draft, calculated, finalized and closed end to end.
 - Recalculation and finalization are safe under retries and concurrency.
 - Finalized payroll is immutable; reopen works only under the stated rules; every action is audited.

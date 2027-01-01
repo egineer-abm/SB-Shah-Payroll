@@ -19,7 +19,7 @@ function brandBlock() {
       </div>
       <div>
         <h1>Payroll, kept on one clean ledger.</h1>
-        <p>Register employees, set salary, run the monthly payroll, and record payments with a full audit trail.</p>
+        <p>Register employees, set salary, run the monthly payroll, and record payments in one simple place.</p>
       </div>
       <ul class="auth-facts">
         <li><svg class="auth-fact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Employees and salary history</li>
@@ -42,7 +42,7 @@ export function renderConfigScreen(container) {
         <p class="small muted">${escapeHtml(loadError || 'The app needs the project URL and publishable key before it can sign in.')}</p>
         <ol>
           <li>Create a project at <a class="link" href="https://supabase.com/dashboard" target="_blank" rel="noreferrer">supabase.com/dashboard</a>.</li>
-          <li>Open SQL Editor and run the five files in <code>supabase/migrations/</code> in order: <code>0001</code>, <code>0002</code>, <code>0003</code>, <code>0004</code>, <code>0005</code>.</li>
+          <li>Open SQL Editor and run the eleven files in <code>supabase/migrations/</code> in order: <code>0001</code>, <code>0002</code>, <code>0003</code>, <code>0004</code>, <code>0005</code>, <code>0006</code>, <code>0007</code>, <code>0008</code>, <code>0009</code>, <code>0010</code>, <code>0011</code>.</li>
           <li>Copy the Project URL and the anon (publishable) key from Project Settings &gt; API.</li>
           <li>Paste them into <code>js/config.js</code> and reload this page.</li>
           <li>Create your account on the sign-in screen, then claim the first administrator setup.</li>
@@ -77,6 +77,7 @@ export function renderLogin(container) {
             </div>
             <p class="form-error" id="signin-error" role="alert" hidden></p>
             <button class="btn btn-primary btn-block" type="submit" id="signin-button">Sign in</button>
+            <p class="hint" style="text-align:right"><button type="button" class="btn btn-ghost btn-sm" id="open-forgot">Forgot password?</button></p>
           </form>
 
           <form id="sign-up-form" class="stack" hidden novalidate>
@@ -98,7 +99,18 @@ export function renderLogin(container) {
             <p class="hint">A new account starts with no permissions. A Super Admin must assign a role.</p>
           </form>
 
-          <p class="auth-switch">
+          <form id="forgot-form" class="stack" hidden novalidate>
+            <div class="field">
+              <label for="forgot-email">Email</label>
+              <input class="input" id="forgot-email" name="email" type="email" autocomplete="email" required>
+            </div>
+            <p class="form-error" id="forgot-error" role="alert" hidden></p>
+            <p class="hint" id="forgot-sent" role="status" hidden></p>
+            <button class="btn btn-primary btn-block" type="submit" id="forgot-button">Send reset link</button>
+            <button class="btn btn-ghost btn-block" type="button" id="forgot-back">Back to sign in</button>
+          </form>
+
+          <p class="auth-switch" id="auth-switch-row">
             <span id="auth-switch-text">New user?</span>
             <button type="button" class="btn btn-ghost btn-sm" id="auth-switch">Create an account</button>
           </p>
@@ -108,11 +120,32 @@ export function renderLogin(container) {
 
   const signInForm = container.querySelector('#sign-in-form');
   const signUpForm = container.querySelector('#sign-up-form');
+  const forgotForm = container.querySelector('#forgot-form');
+  const switchRow = container.querySelector('#auth-switch-row');
   const switchButton = container.querySelector('#auth-switch');
   const switchText = container.querySelector('#auth-switch-text');
   const title = container.querySelector('#auth-title');
   const hint = container.querySelector('#auth-hint');
   let mode = 'signin';
+
+  const showMode = (next) => {
+    mode = next;
+    const signingIn = mode === 'signin';
+    const signingUp = mode === 'signup';
+    signInForm.hidden = !signingIn;
+    signUpForm.hidden = !signingUp;
+    forgotForm.hidden = mode !== 'forgot';
+    switchRow.hidden = mode === 'forgot';
+    title.textContent = signingIn ? 'Sign in' : signingUp ? 'Create account' : 'Reset password';
+    hint.textContent = signingIn
+      ? 'Use your work email and password.'
+      : signingUp
+        ? 'Create an account. An administrator assigns your role.'
+        : 'Enter your work email. The app sends a reset link to that address.';
+    switchText.textContent = signingIn ? 'New user?' : 'Already have an account?';
+    switchButton.textContent = signingIn ? 'Create an account' : 'Sign in';
+    container.querySelector(signingIn ? '#signin-email' : signingUp ? '#signup-name' : '#forgot-email').focus();
+  };
 
   const themeButton = container.querySelector('#auth-theme-toggle');
   const syncThemeButton = () => {
@@ -132,16 +165,36 @@ export function renderLogin(container) {
     syncThemeButton();
   });
 
-  switchButton.addEventListener('click', () => {
-    mode = mode === 'signin' ? 'signup' : 'signin';
-    const signingIn = mode === 'signin';
-    signInForm.hidden = !signingIn;
-    signUpForm.hidden = signingIn;
-    title.textContent = signingIn ? 'Sign in' : 'Create account';
-    hint.textContent = signingIn ? 'Use your work email and password.' : 'Create an account. An administrator assigns your role.';
-    switchText.textContent = signingIn ? 'New user?' : 'Already have an account?';
-    switchButton.textContent = signingIn ? 'Create an account' : 'Sign in';
-    container.querySelector(signingIn ? '#signin-email' : '#signup-name').focus();
+  switchButton.addEventListener('click', () => showMode(mode === 'signin' ? 'signup' : 'signin'));
+  container.querySelector('#open-forgot').addEventListener('click', () => showMode('forgot'));
+  container.querySelector('#forgot-back').addEventListener('click', () => showMode('signin'));
+
+  forgotForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const errorBox = container.querySelector('#forgot-error');
+    const sentBox = container.querySelector('#forgot-sent');
+    const button = container.querySelector('#forgot-button');
+    errorBox.hidden = true;
+    sentBox.hidden = true;
+    const email = forgotForm.email.value.trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errorBox.textContent = 'Enter a valid email address.';
+      errorBox.hidden = false;
+      return;
+    }
+    button.disabled = true;
+    button.textContent = 'Sending...';
+    const redirectTo = `${window.location.origin}${window.location.pathname}`;
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+    button.disabled = false;
+    button.textContent = 'Send reset link';
+    if (error) {
+      errorBox.textContent = error.message || 'Could not send the reset email.';
+      errorBox.hidden = false;
+      return;
+    }
+    sentBox.textContent = 'If an account exists for this email, a reset link is on its way. Open the link in the email, then enter a new password here. Check the spam folder if you do not see it.';
+    sentBox.hidden = false;
   });
 
   signInForm.addEventListener('submit', async (event) => {
@@ -200,6 +253,68 @@ export function renderLogin(container) {
     button.disabled = false;
     button.textContent = 'Create account';
     signUpForm.reset();
+  });
+}
+
+export function renderResetPassword(container) {
+  container.innerHTML = `
+    <div class="auth-screen">
+      ${brandBlock()}
+      <section class="auth-panel">
+        <div class="auth-card">
+          <div class="auth-logo-mobile brand">
+            <img src="assets/logo-mark.png" alt="SB Shah logo">
+            <div><div class="brand-name">SB Shah Payroll</div></div>
+          </div>
+          <h2>Set a new password</h2>
+          <p class="hint">Enter a new password for your account. Use at least 8 characters.</p>
+          <form id="reset-password-form" class="stack" novalidate>
+            <div class="field">
+              <label for="reset-password">New password</label>
+              <input class="input" id="reset-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+            </div>
+            <div class="field">
+              <label for="reset-password-confirm">Repeat new password</label>
+              <input class="input" id="reset-password-confirm" name="password_confirm" type="password" autocomplete="new-password" minlength="8" required>
+            </div>
+            <p class="form-error" id="reset-error" role="alert" hidden></p>
+            <button class="btn btn-primary btn-block" type="submit" id="reset-button">Save new password</button>
+          </form>
+        </div>
+      </section>
+    </div>`;
+
+  const form = container.querySelector('#reset-password-form');
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const errorBox = container.querySelector('#reset-error');
+    const button = container.querySelector('#reset-button');
+    errorBox.hidden = true;
+    const password = form.querySelector('#reset-password').value;
+    const confirm = form.querySelector('#reset-password-confirm').value;
+    if (password.length < 8) {
+      errorBox.textContent = 'Use at least 8 characters for the new password.';
+      errorBox.hidden = false;
+      return;
+    }
+    if (password !== confirm) {
+      errorBox.textContent = 'The two passwords do not match.';
+      errorBox.hidden = false;
+      return;
+    }
+    button.disabled = true;
+    button.textContent = 'Saving...';
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) {
+      errorBox.textContent = error.message || 'Could not update the password.';
+      errorBox.hidden = false;
+      button.disabled = false;
+      button.textContent = 'Save new password';
+      return;
+    }
+    toast('Password updated. You are signed in.', 'success');
+    window.location.hash = '';
+    window.location.reload();
   });
 }
 

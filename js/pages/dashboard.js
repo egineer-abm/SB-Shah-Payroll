@@ -18,7 +18,7 @@ export async function renderDashboard(container, params, query, ctx) {
   const canPrepare = ctx.access.can('payroll.prepare');
   const actions = [];
   if (ctx.access.can('employees.manage')) actions.push('<a class="btn btn-primary" href="#/employees/new">Register employee</a>');
-  if (canPrepare) actions.push('<a class="btn" href="#/payroll">Open payroll runs</a>');
+  if (canPrepare) actions.push('<a class="btn" href="#/payroll">Open payroll</a>');
   if (ctx.access.can('payroll.advances.manage')) actions.push('<a class="btn" href="#/advances">Record advance</a>');
 
   const rows = periods.map((period) => `
@@ -65,16 +65,16 @@ export async function renderDashboard(container, params, query, ctx) {
       </div>
     </div>
 
-    ${data.pending_approval_count > 0 ? `
+    ${data.pending_finalize_count > 0 ? `
       <div class="inline-note is-warn note-gap">
-        <strong>${escapeHtml(String(data.pending_approval_count))} payroll period(s) waiting for approval</strong> with net payable ${escapeHtml(money(data.pending_approval_net))}.
-        <a class="link" href="#/payroll">Open payroll runs</a>
+        <strong>${escapeHtml(String(data.pending_finalize_count))} payroll period(s) calculated and ready to finalize</strong> with net payable ${escapeHtml(money(data.pending_finalize_net))}.
+        <a class="link" href="#/payroll">Open payroll</a>
       </div>` : ''}
 
     <section>
       <div class="row-between section-head-row">
-        <h2 class="section-title">Recent payroll periods</h2>
-        <a class="link small" href="#/payroll">View all periods</a>
+        <h2 class="section-title">Recent payroll runs</h2>
+        <a class="link small" href="#/payroll">View all runs</a>
       </div>
       ${periods.length ? `
         <div class="table-wrap">
@@ -82,7 +82,7 @@ export async function renderDashboard(container, params, query, ctx) {
             <thead><tr><th>Period</th><th>Dates</th><th>Status</th><th class="num">Employees</th><th class="num">Net payable</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>
-        </div>` : emptyState('No payroll periods yet', 'Create a monthly period after you register employees and set their salary.', canPrepare ? '<a class="btn btn-primary" href="#/payroll">Go to payroll runs</a>' : '')}
+        </div>` : emptyState('No payroll runs yet', 'Register employees with salary, then open Payroll and click Run payroll.', canPrepare ? '<a class="btn btn-primary" href="#/payroll">Go to payroll</a>' : '')}
     </section>`;
 
   container.querySelectorAll('tr[data-href]').forEach((row) => {

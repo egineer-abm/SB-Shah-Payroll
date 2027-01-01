@@ -34,7 +34,8 @@ Tax and EOBI amounts are zero in seed data because rates are OD-13. This keeps t
 | 5 | Recalculate | Same values. One item, one line per component, two active allocations. No duplicates |
 | 6 | Try allocating A again | Rejected: no outstanding |
 | 7 | Add manual deduction "Others" Rs. 500 with reason; remove it | Net changes to Rs. 38,500 then back to Rs. 39,000; both actions audited |
-| 8 | Submit and approve | Status `submitted` then `approved`; worksheet read-only in both states; reject returns to `calculated` with reason |
+| 8 | Confirm and finalize | Status goes from `calculated` to `finalized` in one confirmation step; no approval step; negative net blocks finalize |
+| 8b | Delete payroll period | Delete period with reason removes items, lines, allocations, slips, payments and linked cash entries; advances become outstanding again; audit `payroll.deleted` |
 | 9 | Finalize period | Status `finalized`; allocations locked; liability total Rs. 39,000; second finalize with same key returns same result; new key conflicts |
 | 10 | Add salary revision 2 effective 2027-01-01 | December item, worksheet and totals remain Rs. 39,000 |
 | 11 | Generate payslip for EMP-0001 | PDF shows basic Rs. 40,000, House Rent Rs. 5,000, Conveyance Rs. 2,000, deductions Rs. 0, advances Rs. 8,000, net Rs. 39,000, paid Rs. 0, outstanding Rs. 39,000 |

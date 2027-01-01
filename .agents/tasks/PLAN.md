@@ -135,3 +135,14 @@ Attachments/Storage, Excel/PDF report exports, bulk payment sheets, ZIP payslips
 3. Create the first account, claim Super Admin, assign HR/CEO/Accounts roles.
 4. Run the tracer bullet from `specs/payroll/09-test-plan.md`; fix any live RPC/RLS issues found.
 5. Add live integration tests (RLS matrix, concurrency, idempotency) before production use.
+
+## Latest update (2027-01-01)
+
+- Added forgot-password reset flow through Supabase Auth and a set-new-password screen.
+- Added `0007_simple_payroll_and_delete_period.sql`:
+  - Payroll pipeline simplified to `draft -> calculated -> finalized -> closed`. The submit/approve/reject steps are removed. The CEO no longer approves.
+  - CEO gets every permission except user management, so the CEO can view, verify and edit records.
+  - HR Officer and Accounts Officer can each run the full payroll cycle alone.
+  - Added `delete_payroll_period(uuid, text)` to remove a period and all linked records with a reason and audit entry (`payroll.deleted`).
+- Updated payroll UI, dashboard counters, employee salary revision gating, USER-GUIDE, README, supabase README, PROGRESS and payroll specs.
+- Checks passed: JS syntax, `npm test` 17/17, SQL parse 7/7. Live DB and browser verification pending.

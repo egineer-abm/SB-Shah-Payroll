@@ -2,7 +2,7 @@
 
 Parent: Spec 03. Related: Spec 01 (RBAC, RLS, audit foundation), Spec 00 security rules.
 
-Implementation status (2026-12-26): Implemented with a tightened role matrix and split sensitive tables. Storage buckets and document permissions are not built (attachments deferred). The permission listing and matrix below remain the design target; where they differ, the "As-built security notes" appendix and the migrations are authoritative.
+Implementation status (2027-01-01): The audit log feature is removed completely by `0010_remove_audit_log.sql` (audit page, `audit_logs` table, `write_audit`, `payroll.audit.view` and all audit writes). Audit notes below are historical design only. Implemented with a tightened role matrix and split sensitive tables. Storage buckets and document permissions are not built (attachments deferred). The permission listing and matrix below remain the design target; where they differ, the "As-built security notes" appendix and the migrations are authoritative.
 
 ## Goal
 

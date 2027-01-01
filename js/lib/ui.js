@@ -10,8 +10,6 @@ const badgeVariants = {
   archived: 'badge',
   draft: 'badge',
   calculated: 'badge-info',
-  submitted: 'badge-warn',
-  approved: 'badge-success',
   finalized: 'badge-settled',
   closed: 'badge-success',
   open: 'badge-info',

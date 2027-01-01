@@ -1,7 +1,7 @@
 import { looksConfigured, loadError, isConfigured, supabase } from './lib/supabase.js';
 import { rpc } from './lib/api.js';
-import { escapeHtml } from './lib/dom.js';
-import { renderConfigScreen, renderLogin, renderNoAccess } from './app/auth.js';
+import { escapeHtml, toast } from './lib/dom.js';
+import { renderConfigScreen, renderLogin, renderResetPassword, renderNoAccess } from './app/auth.js';
 import { renderShell, initTheme } from './app/shell.js';
 import { startRouter } from './app/router.js';
 
@@ -14,6 +14,20 @@ function buildAccess(raw) {
     permissions,
     can: (permission) => permissions.includes(permission),
     canAny: (...list) => list.some((permission) => permissions.includes(permission)),
+  };
+}
+
+function readAuthCallback() {
+  const hashText = window.location.hash || '';
+  const hashParams = hashText.startsWith('#/') ? new URLSearchParams() : new URLSearchParams(hashText.replace(/^#/, ''));
+  const queryParams = new URLSearchParams(window.location.search || '');
+  const pick = (name) => hashParams.get(name) || queryParams.get(name);
+  return {
+    accessToken: pick('access_token'),
+    refreshToken: pick('refresh_token'),
+    code: pick('code'),
+    type: pick('type'),
+    errorDescription: pick('error_description'),
   };
 }
 
@@ -34,6 +48,49 @@ async function boot() {
   const app = document.getElementById('app');
   if (!looksConfigured || loadError || !isConfigured || !supabase) {
     renderConfigScreen(app);
+    return;
+  }
+
+  const callback = readAuthCallback();
+  const clearAuthUrl = () => {
+    if (window.location.hash || window.location.search) {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  };
+  if (callback.errorDescription) {
+    clearAuthUrl();
+    renderLogin(app);
+    toast(decodeURIComponent(callback.errorDescription.replace(/\+/g, ' ')), 'error');
+    return;
+  }
+  let passwordRecovery = false;
+  if (callback.type === 'recovery' && callback.accessToken && callback.refreshToken) {
+    try {
+      const { error } = await supabase.auth.setSession({ access_token: callback.accessToken, refresh_token: callback.refreshToken });
+      if (error) throw error;
+      passwordRecovery = true;
+    } catch (error) {
+      clearAuthUrl();
+      renderLogin(app);
+      toast(error.message || 'The reset link is invalid or expired. Request a new link.', 'error');
+      return;
+    }
+    clearAuthUrl();
+  } else if (callback.code) {
+    try {
+      const { error } = await supabase.auth.exchangeCodeForSession(callback.code);
+      if (error) throw error;
+      passwordRecovery = true;
+    } catch (error) {
+      clearAuthUrl();
+      renderLogin(app);
+      toast(error.message || 'The reset link is invalid or expired. Request a new link.', 'error');
+      return;
+    }
+    clearAuthUrl();
+  }
+  if (passwordRecovery) {
+    renderResetPassword(app);
     return;
   }
 

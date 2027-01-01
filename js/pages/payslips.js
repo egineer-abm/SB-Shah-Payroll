@@ -220,7 +220,7 @@ export async function renderPayslip(container, params, query, ctx) {
     openModal({
       title: 'Regenerate payslip',
       body: `
-        <p class="small">A new version is created and the current slip becomes superseded. The old version stays in the audit history.</p>
+        <p class="small">A new version is created and the current slip becomes superseded. The old version stays saved.</p>
         <div class="field"><label for="regen-reason">Reason <span class="req">*</span></label><textarea class="textarea" id="regen-reason" name="reason" required></textarea></div>`,
       submitLabel: 'Generate new version',
       onSubmit: async (form) => {

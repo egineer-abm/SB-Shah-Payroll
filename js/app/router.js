@@ -7,11 +7,10 @@ import { renderPayments } from '../pages/payments.js';
 import { renderPayslipList, renderPayslip } from '../pages/payslips.js';
 import { renderReports } from '../pages/reports.js';
 import { renderSettings } from '../pages/settings.js';
-import { renderAudit } from '../pages/audit.js';
 import { setActiveNav, setTopbarTitle } from './shell.js';
 
 const uuid = '[0-9a-fA-F-]{36}';
-const payrollOps = ['payroll.prepare', 'payroll.approve', 'payroll.finalize', 'payroll.pay', 'payroll.close', 'payroll.reopen', 'payroll.reports.view'];
+const payrollOps = ['payroll.prepare', 'payroll.finalize', 'payroll.pay', 'payroll.close', 'payroll.reopen', 'payroll.reports.view'];
 
 const routes = [
   { pattern: /^\/$/, title: 'Dashboard', perms: ['payroll.reports.view', 'payroll.prepare'], render: renderDashboard },
@@ -21,14 +20,13 @@ const routes = [
   { pattern: new RegExp(`^/employees/(?<id>${uuid})$`), title: 'Employee profile', perms: ['employees.view'], render: renderEmployeeDetail },
   { pattern: /^\/advances$/, title: 'Advances', perms: ['payroll.advances.view'], render: renderAdvancesList },
   { pattern: new RegExp(`^/advances/(?<id>${uuid})$`), title: 'Advance details', perms: ['payroll.advances.view', 'payroll.salary.view', 'payroll.prepare', 'payroll.pay'], render: renderAdvanceDetail },
-  { pattern: /^\/payroll$/, title: 'Payroll runs', perms: payrollOps, render: renderPayrollList },
-  { pattern: new RegExp(`^/payroll/(?<id>${uuid})$`), title: 'Payroll worksheet', perms: payrollOps, render: renderPayrollPeriod },
+  { pattern: /^\/payroll$/, title: 'Payroll', perms: payrollOps, render: renderPayrollList },
+  { pattern: new RegExp(`^/payroll/(?<id>${uuid})$`), title: 'Payroll run', perms: payrollOps, render: renderPayrollPeriod },
   { pattern: /^\/payments$/, title: 'Salary payments', perms: ['payroll.pay', 'payroll.reports.view', 'payroll.salary.view'], render: renderPayments },
   { pattern: /^\/payslips$/, title: 'Payslips', perms: ['payroll.slips.view'], render: renderPayslipList },
   { pattern: new RegExp(`^/payslips/(?<id>${uuid})$`), title: 'Salary slip', perms: ['payroll.slips.view'], render: renderPayslip },
   { pattern: /^\/reports$/, title: 'Reports', perms: ['payroll.reports.view'], render: renderReports },
   { pattern: /^\/settings$/, title: 'Settings', perms: ['payroll.settings', 'users.manage'], render: renderSettings },
-  { pattern: /^\/audit$/, title: 'Audit log', perms: ['payroll.audit.view'], render: renderAudit },
 ];
 
 let context = null;
@@ -91,7 +89,6 @@ export function startRouter(access) {
     let landing = '#/';
     if (!access.canAny('payroll.reports.view', 'payroll.prepare')) {
       if (access.canAny('payroll.settings', 'users.manage')) landing = '#/settings';
-      else if (access.can('payroll.audit.view')) landing = '#/audit';
     }
     window.history.replaceState(null, '', landing);
   }

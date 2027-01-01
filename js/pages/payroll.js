@@ -19,62 +19,85 @@ const categoryOptions = [
 ];
 
 function canAccessPayroll(access) {
-  return access.canAny('payroll.prepare', 'payroll.approve', 'payroll.finalize', 'payroll.pay', 'payroll.close', 'payroll.reopen', 'payroll.reports.view');
+  return access.canAny('payroll.prepare', 'payroll.finalize', 'payroll.pay', 'payroll.close', 'payroll.reopen', 'payroll.reports.view');
 }
 
 export async function renderPayrollList(container, params, query, ctx) {
   if (!canAccessPayroll(ctx.access)) {
-    container.innerHTML = emptyState('Access denied', 'Your role cannot open payroll runs.');
+    container.innerHTML = emptyState('Access denied', 'Your role cannot open payroll.');
     return;
   }
-  container.innerHTML = loadingHtml('Loading payroll periods...');
+  container.innerHTML = loadingHtml('Loading payroll...');
+  const canRun = ctx.access.can('payroll.prepare') && ctx.access.can('payroll.pay');
   let periods;
+  let accounts = [];
   try {
     periods = await fetchRows('salary_periods', {
-      select: '*, salary_items(net_payable, total_paid, status, payment_status)',
+      select: '*, salary_items(total_earnings, total_deductions, total_advance_allocation, net_payable, total_paid, status, payment_status)',
       orderBy: 'start_date', ascending: false,
     });
+    if (canRun) {
+      accounts = await fetchRows('cash_account_balances', { filters: { active: true }, orderBy: 'name' });
+    }
   } catch (error) {
-    container.innerHTML = `<div class="state state-error"><strong>Could not load payroll periods</strong><span>${escapeHtml(error.message)}</span></div>`;
+    container.innerHTML = `<div class="state state-error"><strong>Could not load payroll</strong><span>${escapeHtml(error.message)}</span></div>`;
     return;
   }
-  const canPrepare = ctx.access.can('payroll.prepare');
 
   const rows = periods.map((period) => {
     const items = (period.salary_items || []).filter((item) => item.status === 'active');
     const net = items.reduce((sum, item) => sum + Number(item.net_payable), 0);
+    const advances = items.reduce((sum, item) => sum + Number(item.total_advance_allocation), 0);
     const paid = items.reduce((sum, item) => sum + Number(item.total_paid), 0);
-    const outstanding = net - paid;
     return `
       <tr class="row-click" data-href="#/payroll/${escapeHtml(period.id)}">
         <td><div class="cell-main">${escapeHtml(period.name)}</div><div class="cell-sub code">${escapeHtml(period.period_code)}</div></td>
         <td>${escapeHtml(formatDate(period.start_date))} to ${escapeHtml(formatDate(period.end_date))}</td>
         <td>${statusBadge(period.status)}</td>
         <td class="num">${escapeHtml(String(items.length))}</td>
+        <td class="num">${escapeHtml(money(advances))}</td>
         <td class="num">${escapeHtml(money(net))}</td>
         <td class="num">${escapeHtml(money(paid))}</td>
-        <td class="num">${escapeHtml(money(outstanding))}</td>
-        <td class="actions"><a class="btn btn-sm" href="#/payroll/${escapeHtml(period.id)}">Open</a></td>
+        <td class="actions">
+          <a class="btn btn-sm" href="#/payroll/${escapeHtml(period.id)}">Open</a>
+          <button type="button" class="btn btn-sm btn-danger" data-delete-run="${escapeHtml(period.id)}">Delete</button>
+        </td>
       </tr>`;
   }).join('');
 
+  const defaultMonth = todayKarachi().slice(0, 7);
   container.innerHTML = `
     <div class="page-head">
       <div>
-        <h1>Payroll runs</h1>
-        <p class="page-sub">Create a month, calculate from salary revisions and advances, then move it through approval, finalization and payment.</p>
-      </div>
-      <div class="page-actions">
-        ${canPrepare ? '<button type="button" class="btn btn-primary" id="new-period">Create payroll period</button>' : ''}
+        <h1>Payroll</h1>
+        <p class="page-sub">Each employee salary is saved once at registration. Run payroll for a month. The app deducts open advances and pays every active employee from the account you choose.</p>
       </div>
     </div>
+
+    ${canRun ? `
+    <form id="run-payroll-form" class="panel panel-pad" style="margin-bottom:18px">
+      <div class="form-section-head"><h3>Run payroll</h3><p>One step: creates the month, calculates salaries, deducts open advances, pays all employees and posts the payments to the selected account.</p></div>
+      <div class="form-grid form-grid-3">
+        <div class="field"><label for="run-month">Month <span class="req">*</span></label><input class="input" id="run-month" name="month" type="month" value="${escapeHtml(defaultMonth)}" required><span class="hint" id="run-month-hint"></span></div>
+        <div class="field"><label for="run-date">Payment date <span class="req">*</span></label><input class="input" id="run-date" name="payment_date" type="date" value="${escapeHtml(todayKarachi())}" required></div>
+        <div class="field"><label for="run-method">Payment method <span class="req">*</span></label><select class="select" id="run-method" name="payment_method">${optionsHtml(methodOptions, 'cash')}</select></div>
+        <div class="field"><label for="run-account">Pay from account <span class="req">*</span></label><select class="select" id="run-account" name="cash_account_id" required>${optionsHtml(accounts.map((account) => ({ value: account.id, label: `${account.name}, ${money(account.balance)}` })), '', 'Select account')}</select></div>
+        <div class="field"><label for="run-reference">Reference number</label><input class="input" id="run-reference" name="reference_no" placeholder="Required for cheque or bank transfer"></div>
+        <div class="field"><label for="run-notes">Notes</label><input class="input" id="run-notes" name="notes"></div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="run-payroll-submit">Run payroll</button>
+      </div>
+    </form>` : '<p class="hint" style="margin-bottom:14px">Your role can view payroll. To run payroll and pay salaries, you need payroll prepare and pay permission.</p>'}
+
     ${periods.length ? `
       <div class="table-wrap">
         <table class="data">
-          <thead><tr><th>Period</th><th>Dates</th><th>Status</th><th class="num">Employees</th><th class="num">Net payable</th><th class="num">Paid</th><th class="num">Outstanding</th><th></th></tr></thead>
+          <thead><tr><th>Period</th><th>Dates</th><th>Status</th><th class="num">Employees</th><th class="num">Advances</th><th class="num">Net salary</th><th class="num">Paid</th><th></th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
-      </div>` : emptyState('No payroll periods yet', 'Create a period for the month you want to run payroll for.', canPrepare ? '<button type="button" class="btn btn-primary" id="new-period-empty">Create payroll period</button>' : '')}`;
+      </div>` : emptyState('No payroll runs yet', 'Choose the month above and click Run payroll. Add salary to active employees first.', '')}
+  `;
 
   container.querySelectorAll('tr[data-href]').forEach((row) => {
     row.addEventListener('click', (event) => {
@@ -83,48 +106,131 @@ export async function renderPayrollList(container, params, query, ctx) {
     });
   });
 
-  const openCreate = () => {
-    const defaultMonth = todayKarachi().slice(0, 7);
-    const body = `
-      <div class="field">
-        <label for="period-month">Month <span class="req">*</span></label>
-        <input class="input" id="period-month" name="month" type="month" value="${escapeHtml(defaultMonth)}" required>
-        <span class="hint" id="period-range-hint"></span>
-      </div>
-      <div class="field"><label for="period-notes">Notes</label><textarea class="textarea" id="period-notes" name="notes"></textarea></div>
-      <p class="hint">The period code and dates come from the month. Periods cannot overlap. A duplicate month is rejected.</p>`;
-    openModal({
-      title: 'Create payroll period',
-      body,
-      submitLabel: 'Create period',
-      onMount: (dialog) => {
-        const monthInput = dialog.querySelector('#period-month');
-        const hint = dialog.querySelector('#period-range-hint');
-        const update = () => {
-          const range = monthRange(monthInput.value);
-          hint.textContent = range ? `${range.name}: ${formatDate(range.start_date)} to ${formatDate(range.end_date)}` : 'Choose a month.';
-        };
-        monthInput.addEventListener('input', update);
-        update();
-      },
-      onSubmit: async (form) => {
-        const range = monthRange(form.get('month'));
-        if (!range) throw new Error('Choose a payroll month.');
-        const id = await rpc('create_payroll_period', {
-          p_period_code: range.period_code,
-          p_start_date: range.start_date,
-          p_end_date: range.end_date,
-          p_name: range.name,
-          p_notes: String(form.get('notes') || '').trim() || null,
-        });
-        toast('Payroll period created.', 'success');
-        window.location.hash = `#/payroll/${id}`;
-        return true;
-      },
+  container.querySelectorAll('[data-delete-run]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const period = periods.find((entry) => entry.id === button.dataset.deleteRun);
+      if (!period) return;
+      const result = await confirmAction({
+        title: 'Delete this payroll run permanently?',
+        message: `This removes ${period.name} (${period.period_code}) and all linked records: salary items, payslips, salary payments, advance allocations and linked cash entries. Advance balances are updated. This cannot be undone.`,
+        confirmLabel: 'Delete run',
+        danger: true,
+        requireReason: true,
+        reasonLabel: 'Reason for deletion',
+      });
+      if (!result.confirmed) return;
+      button.disabled = true;
+      try {
+        await rpc('delete_payroll_period', { p_period_id: period.id, p_reason: result.reason });
+        toast('Payroll run deleted.', 'success');
+        ctx.reload();
+      } catch (error) {
+        toast(error.message || 'Could not delete the payroll run.', 'error');
+        button.disabled = false;
+      }
     });
+  });
+
+  const form = container.querySelector('#run-payroll-form');
+  if (!form) return;
+  const monthInput = form.querySelector('#run-month');
+  const hint = form.querySelector('#run-month-hint');
+  const updateMonthHint = () => {
+    const range = monthRange(monthInput.value);
+    hint.textContent = range ? `${range.name}: ${formatDate(range.start_date)} to ${formatDate(range.end_date)}` : 'Choose a month.';
   };
-  container.querySelector('#new-period')?.addEventListener('click', openCreate);
-  container.querySelector('#new-period-empty')?.addEventListener('click', openCreate);
+  monthInput.addEventListener('input', updateMonthHint);
+  updateMonthHint();
+
+  const method = form.querySelector('#run-method');
+  const reference = form.querySelector('#run-reference');
+  const toggleRef = () => { reference.required = method.value !== 'cash'; };
+  method.addEventListener('change', toggleRef);
+  toggleRef();
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(form).entries());
+    const range = monthRange(values.month);
+    if (!range) return toast('Choose a payroll month.', 'error');
+    if (!values.payment_date) return toast('Choose the payment date.', 'error');
+    if (!values.cash_account_id) return toast('Select the cash or bank account.', 'error');
+    const referenceNo = String(values.reference_no || '').trim();
+    if (values.payment_method !== 'cash' && !referenceNo) return toast('Enter the cheque or transaction reference.', 'error');
+    const account = accounts.find((entry) => entry.id === values.cash_account_id);
+    const confirmed = await confirmAction({
+      title: `Run payroll for ${range.name}?`,
+      message: `All active employees with salary will be paid on ${formatDate(values.payment_date)} from ${account ? account.name : 'the selected account'}. Open advances are deducted automatically. Salary payments are posted to the account. If this month already has a run, delete or reopen it first.`,
+      confirmLabel: 'Run payroll',
+    });
+    if (!confirmed.confirmed) return;
+    const button = form.querySelector('#run-payroll-submit');
+    button.disabled = true;
+    button.textContent = 'Running payroll...';
+    try {
+      const result = await rpc('run_payroll', {
+        p_month: values.month,
+        p_payment_date: values.payment_date,
+        p_payment_method: values.payment_method,
+        p_cash_account_id: values.cash_account_id,
+        p_reference_no: referenceNo || null,
+        p_notes: String(values.notes || '').trim() || null,
+      });
+      toast(`Payroll done for ${result.period_name}: ${result.item_count} employee(s) paid, net ${money(result.total_net)}, advances deducted ${money(result.total_advances)}.`, 'success');
+      ctx.reload();
+    } catch (error) {
+      toast(error.message || 'Could not run payroll.', 'error');
+      button.disabled = false;
+      button.textContent = 'Run payroll';
+    }
+  });
+}
+
+function openPayAllModal(period, items, accounts, reload) {
+  const unpaid = items.filter((item) => Number(item.net_payable) - Number(item.total_paid) > 0);
+  const total = unpaid.reduce((sum, item) => sum + Number(item.net_payable) - Number(item.total_paid), 0);
+  const body = `
+    <div class="inline-note">
+      <strong>${escapeHtml(String(unpaid.length))} employee(s)</strong>, total outstanding salary <strong>${escapeHtml(money(total))}</strong>. Each employee gets one full payment.
+    </div>
+    <div class="form-grid">
+      <div class="field"><label for="payall-date">Payment date <span class="req">*</span></label><input class="input" id="payall-date" name="payment_date" type="date" value="${escapeHtml(todayKarachi())}" required></div>
+      <div class="field"><label for="payall-method">Payment method <span class="req">*</span></label><select class="select" id="payall-method" name="payment_method">${optionsHtml(methodOptions, 'cash')}</select></div>
+      <div class="field"><label for="payall-account">Cash or bank account <span class="req">*</span></label><select class="select" id="payall-account" name="cash_account_id" required>${optionsHtml(accounts.map((account) => ({ value: account.id, label: `${account.name}, ${money(account.balance)}` })), '', 'Select account')}</select></div>
+      <div class="field"><label for="payall-reference">Reference number</label><input class="input" id="payall-reference" name="reference_no" placeholder="Required for cheque or bank transfer"></div>
+      <div class="field"><label for="payall-notes">Notes</label><input class="input" id="payall-notes" name="notes"></div>
+    </div>
+    <p class="hint">Each employee gets one payment for the full outstanding salary. The app posts one cash-out entry for each employee. You can still pay one employee separately from Details.</p>`;
+  openModal({
+    title: 'Pay all salaries',
+    body,
+    submitLabel: 'Pay all salaries',
+    onMount: (dialog) => {
+      const method = dialog.querySelector('#payall-method');
+      const reference = dialog.querySelector('#payall-reference');
+      const toggle = () => { reference.required = method.value !== 'cash'; };
+      method.addEventListener('change', toggle);
+      toggle();
+    },
+    onSubmit: async (form) => {
+      if (!form.get('payment_date')) throw new Error('Choose the payment date.');
+      if (!form.get('cash_account_id')) throw new Error('Select the cash or bank account.');
+      const method = form.get('payment_method');
+      const reference = String(form.get('reference_no') || '').trim();
+      if (method !== 'cash' && !reference) throw new Error('Enter the cheque or transaction reference.');
+      const result = await rpc('pay_all_salary_items', {
+        p_period_id: period.id,
+        p_payment_date: form.get('payment_date'),
+        p_payment_method: method,
+        p_cash_account_id: form.get('cash_account_id'),
+        p_reference_no: reference || null,
+        p_notes: String(form.get('notes') || '').trim() || null,
+      });
+      toast(`Paid ${result.item_count} employee(s), total ${money(result.total_paid)}.`, 'success');
+      reload();
+      return true;
+    },
+  });
 }
 
 function openPaymentModal(ctx, item, period, accounts, reload) {
@@ -186,13 +292,13 @@ export async function renderPayrollPeriod(container, params, query, ctx) {
   }
   container.innerHTML = loadingHtml('Loading payroll worksheet...');
   const canPrepare = ctx.access.can('payroll.prepare');
-  const canApprove = ctx.access.can('payroll.approve');
   const canFinalize = ctx.access.can('payroll.finalize');
   const canPay = ctx.access.can('payroll.pay');
   const canClose = ctx.access.can('payroll.close');
   const canReopen = ctx.access.can('payroll.reopen');
   const canAdvancesManage = ctx.access.can('payroll.advances.manage');
   const canSlips = ctx.access.can('payroll.slips.view');
+  const canDeletePeriod = canPrepare || canFinalize;
 
   let period;
   let items = [];
@@ -236,22 +342,18 @@ export async function renderPayrollPeriod(container, params, query, ctx) {
 
   const excluded = period.last_calculation?.excluded || [];
   const canCalculate = canPrepare && ['draft', 'calculated'].includes(period.status);
-  const canSubmit = canPrepare && period.status === 'calculated' && activeItems.length > 0;
-  const canApproveNow = canApprove && period.status === 'submitted';
-  const canFinalizeNow = canFinalize && period.status === 'approved';
+  const canFinalizeNow = canFinalize && period.status === 'calculated' && activeItems.length > 0;
+  const canPayAllNow = canPay && period.status === 'finalized' && totalOutstanding > 0;
   const canCloseNow = canClose && period.status === 'finalized' && allPaid;
-  const canReopenNow = canReopen && period.status === 'finalized' && !hasPostedPayments;
+  const canReopenNow = canReopen && ['finalized', 'closed'].includes(period.status);
 
   const actionButtons = [];
   if (canCalculate) actionButtons.push(`<button type="button" class="btn btn-primary" id="btn-calculate">${period.status === 'draft' ? 'Calculate payroll' : 'Recalculate payroll'}</button>`);
-  if (canSubmit) actionButtons.push('<button type="button" class="btn btn-primary" id="btn-submit">Submit for approval</button>');
-  if (canApproveNow) {
-    actionButtons.push('<button type="button" class="btn btn-primary" id="btn-approve">Approve payroll</button>');
-    actionButtons.push('<button type="button" class="btn btn-danger" id="btn-reject">Reject</button>');
-  }
   if (canFinalizeNow) actionButtons.push('<button type="button" class="btn btn-primary" id="btn-finalize">Finalize payroll</button>');
+  if (canPayAllNow) actionButtons.push('<button type="button" class="btn btn-primary" id="btn-pay-all">Pay all salaries</button>');
   if (canCloseNow) actionButtons.push('<button type="button" class="btn btn-primary" id="btn-close">Close period</button>');
-  if (canReopenNow) actionButtons.push('<button type="button" class="btn" id="btn-reopen">Reopen period</button>');
+  if (canReopenNow) actionButtons.push('<button type="button" class="btn" id="btn-reopen">Reopen run</button>');
+  if (canDeletePeriod) actionButtons.push('<button type="button" class="btn btn-danger" id="delete-period">Delete period</button>');
 
   const buildItemRows = () => activeItems.map((item) => {
     const outstanding = Number(item.net_payable) - Number(item.total_paid);
@@ -359,7 +461,7 @@ export async function renderPayrollPeriod(container, params, query, ctx) {
                 <div class="field"><label>Category</label><select class="select input-sm" name="category">${optionsHtml(categoryOptions, 'other')}</select></div>
                 <div class="field"><label>Amount</label><input class="input input-sm input-num" name="amount" type="number" step="0.01" min="0.01" required></div>
                 <div class="field"><label>Reason</label><input class="input input-sm" name="reason" required></div>
-                <div class="field" style="grid-column: span 5"><span class="hint">Manual lines are kept on recalculation and are approved with the whole payroll.</span></div>
+                <div class="field" style="grid-column: span 5"><span class="hint">Manual lines are kept on recalculation and lock when the payroll is finalized.</span></div>
                 <div class="field"><button type="submit" class="btn btn-sm">Add adjustment</button></div>
               </form>
             </div>` : ''}
@@ -367,7 +469,7 @@ export async function renderPayrollPeriod(container, params, query, ctx) {
             <div class="detail-block">
               <h4>Advance allocation</h4>
               ${advancesHtml}
-              ${editableAllocations ? '<p class="hint mt-sm">Enter the amount to deduct from this salary. Save each advance separately. Allocations lock when the period is finalized.</p>' : ''}
+              ${editableAllocations ? '<p class="hint mt-sm">Open advances are deducted automatically when you calculate payroll. To deduct a different amount, change it and click Save. To skip an advance, click Release. Allocations lock when the period is finalized.</p>' : ''}
             </div>
             ${paymentsHtml}
           </div>
@@ -388,11 +490,9 @@ export async function renderPayrollPeriod(container, params, query, ctx) {
       <div class="page-actions">${actionButtons.join('')}</div>
     </div>
 
-    ${period.status === 'submitted' ? alertBox('This period is waiting for approval. The worksheet is read-only until the approver acts.', 'warn') : ''}
-    ${period.status === 'approved' ? alertBox('This period is approved. Finalize it to lock the figures and allow payments.', 'info') : ''}
-    ${period.status === 'finalized' ? alertBox(allPaid ? 'All salary items are fully paid. You can close the period.' : 'Figures are locked. Record payments against each employee until the outstanding salary is zero.', 'info') : ''}
-    ${period.status === 'closed' ? alertBox('This period is closed and locked. Payslips can still be printed and downloaded.', 'info') : ''}
-    ${period.status === 'finalized' && hasPostedPayments ? '<p class="hint" style="margin-top:-8px; margin-bottom:14px">Reopen is blocked while posted payments exist. Void the payments first.</p>' : ''}
+    ${period.status === 'calculated' ? alertBox('Check the totals, excluded employees and flags. Open advances are already deducted. When the figures are correct, click Finalize payroll to confirm and lock them.', 'info') : ''}
+    ${period.status === 'finalized' ? alertBox(allPaid ? 'All salaries are paid. You can close the period.' : 'Figures are locked. Click Pay all salaries to pay every employee in one step, or open Details to pay one employee.', 'info') : ''}
+    ${period.status === 'closed' ? alertBox('This run is done and locked. To change it, click Reopen run. You can still print payslips and open payments.', 'info') : ''}
 
     <div class="summary-strip">
       <div class="summary-item"><div class="summary-label">Employees</div><div class="summary-value is-plain">${escapeHtml(String(activeItems.length))}</div></div>
@@ -465,64 +565,31 @@ export async function renderPayrollPeriod(container, params, query, ctx) {
   container.querySelector('#btn-calculate')?.addEventListener('click', calculate);
   container.querySelector('#btn-calculate-empty')?.addEventListener('click', calculate);
 
-  container.querySelector('#btn-submit')?.addEventListener('click', () => {
+  container.querySelector('#btn-finalize')?.addEventListener('click', () => {
     const body = `
       <div class="inline-note">
-        <strong>${escapeHtml(String(activeItems.length))} employee(s)</strong>, net payable <strong>${escapeHtml(money(totalNet))}</strong>${flaggedItems.length ? `, ${escapeHtml(String(flaggedItems.length))} flagged item(s)` : ''}${excluded.length ? `, ${escapeHtml(String(excluded.length))} excluded` : ''}
+        <strong>${escapeHtml(String(activeItems.length))} employee(s)</strong>, net payable <strong>${escapeHtml(money(totalNet))}</strong>.
       </div>
-      ${excluded.length ? `<p class="hint">Excluded employees will not be paid in this period. Add a salary revision or fix their status if that is wrong.</p>` : ''}
-      <label class="check-row"><input type="checkbox" id="confirm-review" name="confirm_review" required> I reviewed the totals, excluded employees and review flags.</label>
-      <p class="hint">The worksheet becomes read-only after submission. Approval is required before finalization.</p>`;
+      ${excluded.length ? `<p class="hint">Excluded employees will not be paid in this period: ${escapeHtml(excluded.map((entry) => `${entry.employee_code} ${entry.full_name || ''} (${humanStatus(entry.reason)})`).join('; '))}.</p>` : ''}
+      ${flaggedItems.length ? `<p class="hint">${escapeHtml(String(flaggedItems.length))} item(s) have review flags. Expand the rows and check them before you continue.</p>` : ''}
+      <label class="check-row"><input type="checkbox" id="confirm-final" name="confirm_final" required> I checked the totals, excluded employees and flags.</label>
+      <p class="hint">After finalization the figures and advance allocations lock. You can then record salary payments and create payslips. To change a finalized period later, reopen it first.</p>`;
     openModal({
-      title: 'Submit payroll for approval',
+      title: 'Confirm and finalize payroll',
       body,
-      submitLabel: 'Submit for approval',
+      submitLabel: 'Finalize payroll',
       onSubmit: async (form) => {
-        if (!form.get('confirm_review')) throw new Error('Confirm that you reviewed the worksheet first.');
-        await rpc('submit_payroll_period', { p_period_id: period.id });
-        toast('Payroll submitted for approval.', 'success');
+        if (!form.get('confirm_final')) throw new Error('Confirm that you checked the worksheet first.');
+        await rpc('finalize_payroll_period', { p_period_id: period.id, p_request_id: newRequestId() });
+        toast('Payroll finalized. Figures and allocations are locked.', 'success');
         reload();
         return true;
       },
     });
   });
 
-  container.querySelector('#btn-approve')?.addEventListener('click', async () => {
-    const result = await confirmAction({
-      title: 'Approve this payroll?',
-      message: `Approve ${activeItems.length} employee(s) with net payable ${money(totalNet)}? After approval the next step is finalization.`,
-      confirmLabel: 'Approve payroll',
-    });
-    if (!result.confirmed) return;
-    runAction(container.querySelector('#btn-approve'), async () => {
-      await rpc('approve_payroll_period', { p_period_id: period.id });
-    }, 'Payroll approved.');
-  });
-
-  container.querySelector('#btn-reject')?.addEventListener('click', async () => {
-    const result = await confirmAction({
-      title: 'Reject this payroll?',
-      message: 'The period returns to calculated so HR can fix it and submit again.',
-      confirmLabel: 'Reject payroll',
-      danger: true,
-      requireReason: true,
-    });
-    if (!result.confirmed) return;
-    runAction(container.querySelector('#btn-reject'), async () => {
-      await rpc('reject_payroll_period', { p_period_id: period.id, p_reason: result.reason });
-    }, 'Payroll rejected and returned to HR.');
-  });
-
-  container.querySelector('#btn-finalize')?.addEventListener('click', async () => {
-    const result = await confirmAction({
-      title: 'Finalize this payroll?',
-      message: `Finalize ${activeItems.length} employee(s) with net payable ${money(totalNet)}? Figures and advance allocations lock. Salary payments and payslips become available.`,
-      confirmLabel: 'Finalize payroll',
-    });
-    if (!result.confirmed) return;
-    runAction(container.querySelector('#btn-finalize'), async () => {
-      await rpc('finalize_payroll_period', { p_period_id: period.id, p_request_id: newRequestId() });
-    }, 'Payroll finalized. Figures and allocations are locked.');
+  container.querySelector('#btn-pay-all')?.addEventListener('click', () => {
+    openPayAllModal(period, activeItems, accounts, reload);
   });
 
   container.querySelector('#btn-close')?.addEventListener('click', async () => {
@@ -540,16 +607,35 @@ export async function renderPayrollPeriod(container, params, query, ctx) {
 
   container.querySelector('#btn-reopen')?.addEventListener('click', async () => {
     const result = await confirmAction({
-      title: 'Reopen this payroll period?',
-      message: 'All active salary advance allocations in this period will be reversed and become outstanding again. The period returns to calculated and must be recalculated, re-submitted and approved again.',
-      confirmLabel: 'Reopen period',
+      title: 'Reopen this payroll run?',
+      message: 'All posted salary payments will be voided and reversed in the cash ledger. All active salary advance allocations will be released and become outstanding again. The run returns to calculated so you can edit salary, adjustments or advances, then run payroll again.',
+      confirmLabel: 'Reopen run',
       danger: true,
       requireReason: true,
     });
     if (!result.confirmed) return;
     runAction(container.querySelector('#btn-reopen'), async () => {
       await rpc('reopen_payroll_period', { p_period_id: period.id, p_reason: result.reason });
-    }, 'Payroll reopened. Advance allocations were released.');
+    }, 'Payroll reopened. Payments were voided and advances were released.');
+  });
+
+  container.querySelector('#delete-period')?.addEventListener('click', async () => {
+    const result = await confirmAction({
+      title: 'Delete this payroll period permanently?',
+      message: `This removes ${period.name} (${period.period_code}) and all linked records: ${activeItems.length} salary item(s), payslips, salary payments, advance allocations and linked cash entries. Advance balances are updated. This cannot be undone.`,
+      confirmLabel: 'Delete period',
+      danger: true,
+      requireReason: true,
+      reasonLabel: 'Reason for deletion',
+    });
+    if (!result.confirmed) return;
+    try {
+      await rpc('delete_payroll_period', { p_period_id: period.id, p_reason: result.reason });
+      toast('Payroll period deleted.', 'success');
+      window.location.hash = '#/payroll';
+    } catch (error) {
+      toast(error.message || 'Could not delete the payroll period.', 'error');
+    }
   });
 
   // Manual adjustment forms
@@ -586,7 +672,7 @@ export async function renderPayrollPeriod(container, params, query, ctx) {
   // Remove manual adjustment
   container.querySelectorAll('[data-remove-adjustment]').forEach((button) => {
     button.addEventListener('click', async () => {
-      const result = await confirmAction({ title: 'Remove this adjustment?', message: 'The salary item totals will be recalculated. This action is audited.', confirmLabel: 'Remove adjustment', danger: true, requireReason: true });
+      const result = await confirmAction({ title: 'Remove this adjustment?', message: 'The salary item totals will be recalculated.', confirmLabel: 'Remove adjustment', danger: true, requireReason: true });
       if (!result.confirmed) return;
       try {
         await rpc('remove_payroll_adjustment', { p_line_id: button.dataset.removeAdjustment, p_reason: result.reason });

@@ -1,5 +1,5 @@
 import { rpc, fetchRows, fetchOne } from '../lib/api.js';
-import { escapeHtml, emptyState, loadingHtml, openModal, toast, optionsHtml } from '../lib/dom.js';
+import { escapeHtml, emptyState, loadingHtml, openModal, confirmAction, toast, optionsHtml } from '../lib/dom.js';
 import { money, formatDate, todayKarachi, humanStatus } from '../lib/format.js';
 import { validateEmployee, buildSalaryPreview } from '../lib/validation.js';
 import { statusBadge, flagBadges, paymentMethodLabel } from '../lib/ui.js';
@@ -177,7 +177,7 @@ export async function renderEmployeeForm(container, params, query, ctx) {
     <div class="page-head">
       <div>
         <h1>${editing ? 'Edit employee' : 'Register employee'}</h1>
-        <p class="page-sub">${editing ? `Update the profile of ${escapeHtml(employee.full_name)}.` : 'Add the employee profile first. Salary is set from the Salary history tab after registration.'}</p>
+        <p class="page-sub">${editing ? `Update the profile of ${escapeHtml(employee.full_name)}.` : 'Add the employee profile and monthly salary in one step. The salary is saved once and used for every payroll run.'}</p>
       </div>
     </div>
     <form id="employee-form" class="panel panel-pad" novalidate>
@@ -215,6 +215,16 @@ export async function renderEmployeeForm(container, params, query, ctx) {
         </div>
       </div>
 
+      ${editing ? '' : `
+      <div class="form-section">
+        <div class="form-section-head"><h3>Salary</h3><p>Set the monthly salary once. You can change it later from the Salary history tab.</p></div>
+        <div class="form-grid">
+          <div class="field"><label for="basic_salary">Basic salary (PKR) <span class="req">*</span></label><input class="input input-num" id="basic_salary" name="basic_salary" type="number" step="0.01" min="0.01" placeholder="For example 30000" required></div>
+          <div class="field"><label for="gross_salary">Gross salary (PKR) <span class="req">*</span></label><input class="input input-num" id="gross_salary" name="gross_salary" type="number" step="0.01" min="0.01" placeholder="For example 40000" required><span class="hint">Total monthly salary before advances and deductions. It must be equal to or more than the basic salary.</span></div>
+        </div>
+        <p class="hint">Payroll pays the gross salary minus open advances and other deductions. If gross is more than basic, the difference is saved as an allowance.</p>
+      </div>`}
+
       ${canBank ? `
       <div class="form-section">
         <div class="form-section-head"><h3>Bank details</h3><p>Restricted to roles with bank access. Used for bank transfer payment sheets.</p></div>
@@ -239,6 +249,13 @@ export async function renderEmployeeForm(container, params, query, ctx) {
     errorBox.hidden = true;
     const values = Object.fromEntries(new FormData(form).entries());
     const errors = validateEmployee(values);
+    if (!editing) {
+      const basic = values.basic_salary === '' ? NaN : Number(values.basic_salary);
+      const gross = values.gross_salary === '' ? NaN : Number(values.gross_salary);
+      if (!Number.isFinite(basic) || basic <= 0) errors.basic_salary = 'Enter a basic salary greater than zero.';
+      if (!Number.isFinite(gross) || gross <= 0) errors.gross_salary = 'Enter a gross salary greater than zero.';
+      else if (Number.isFinite(basic) && gross < basic) errors.gross_salary = 'Gross salary cannot be less than basic salary.';
+    }
     showFieldErrors(form, errors);
     if (Object.keys(errors).length) {
       errorBox.textContent = 'Check the highlighted fields.';
@@ -265,6 +282,8 @@ export async function renderEmployeeForm(container, params, query, ctx) {
     if (!editing) {
       payload.employee_code = values.employee_code.trim();
       payload.status = values.status || 'active';
+      payload.basic_salary = Number(values.basic_salary);
+      payload.gross_salary = Number(values.gross_salary);
     }
     const button = container.querySelector('#employee-save');
     button.disabled = true;
@@ -291,9 +310,9 @@ export async function renderEmployeeForm(container, params, query, ctx) {
           bank_account_number: values.bank_account_number.trim() || null,
         } : {};
         employeeId = await rpc('register_employee', { p_employee: payload, p_identity: identityPayload, p_bank: bankPayload });
-        toast('Employee registered. Add the salary revision next.', 'success');
+        toast('Employee registered with salary.', 'success');
       }
-      window.location.hash = editing ? `#/employees/${employeeId}` : `#/employees/${employeeId}?tab=salary`;
+      window.location.hash = `#/employees/${employeeId}`;
     } catch (error) {
       errorBox.textContent = error.message || 'Could not save the employee.';
       errorBox.hidden = false;
@@ -302,6 +321,25 @@ export async function renderEmployeeForm(container, params, query, ctx) {
       errorBox.scrollIntoView({ block: 'nearest' });
     }
   });
+}
+
+async function deleteEmployee(employee) {
+  const result = await confirmAction({
+    title: 'Delete this employee permanently?',
+    message: `This removes ${employee.full_name} (${employee.employee_code}) and all related records: salary history, advances, payroll items, payslips, payments and linked cash entries. This cannot be undone.`,
+    confirmLabel: 'Delete employee',
+    danger: true,
+    requireReason: true,
+    reasonLabel: 'Reason for deletion',
+  });
+  if (!result.confirmed) return;
+  try {
+    await rpc('delete_employee', { p_employee_id: employee.id, p_reason: result.reason });
+    toast('Employee deleted.', 'success');
+    window.location.hash = '#/employees';
+  } catch (error) {
+    toast(error.message || 'Could not delete the employee.', 'error');
+  }
 }
 
 function changeStatusModal(ctx, employee, reload) {
@@ -353,14 +391,23 @@ function changeStatusModal(ctx, employee, reload) {
   });
 }
 
-function salaryRevisionModal(ctx, employee, components, reload) {
-  const activeComponents = components.filter((component) => component.active);
-  const rowHtml = activeComponents.map((component) => {
+function salaryRevisionModal(ctx, employee, components, reload, revision = null) {
+  const editing = Boolean(revision);
+  const existingLines = editing ? (revision.salary_structure_lines || []) : [];
+  const lineFor = (componentId) => existingLines.find((line) => line.component_id === componentId);
+  const formComponents = editing
+    ? components.filter((component) => component.active || lineFor(component.id))
+    : components.filter((component) => component.active);
+  const rowHtml = formComponents.map((component) => {
     const percentage = component.calculation_method === 'percentage_of_basic';
-    const defaultValue = percentage ? (component.default_percentage ?? '') : (component.default_amount ?? '');
+    const existing = editing ? lineFor(component.id) : null;
+    const defaultValue = existing
+      ? (percentage ? (existing.percentage_rate ?? '') : (existing.amount ?? ''))
+      : (percentage ? (component.default_percentage ?? '') : (component.default_amount ?? ''));
+    const inactiveNote = component.active ? '' : ', inactive';
     return `
       <tr data-component-row="${escapeHtml(component.id)}">
-        <td><div class="cell-main">${escapeHtml(component.name)}</div><div class="cell-sub">${escapeHtml(component.component_type === 'earning' ? 'Earning' : 'Deduction')}${component.is_statutory ? ', statutory' : ''}</div></td>
+        <td><div class="cell-main">${escapeHtml(component.name)}</div><div class="cell-sub">${escapeHtml(component.component_type === 'earning' ? 'Earning' : 'Deduction')}${component.is_statutory ? ', statutory' : ''}${inactiveNote}</div></td>
         <td class="num">
           ${percentage
     ? `<input class="input input-sm input-num" style="max-width:110px" data-component="${escapeHtml(component.id)}" data-kind="percentage" type="number" step="0.01" min="0" max="100" value="${escapeHtml(String(defaultValue))}" aria-label="${escapeHtml(component.name)} percentage">`
@@ -372,13 +419,13 @@ function salaryRevisionModal(ctx, employee, components, reload) {
 
   const body = `
     <div class="form-grid">
-      <div class="field"><label for="revision-from">Effective from <span class="req">*</span></label><input class="input" id="revision-from" name="effective_from" type="date" value="${escapeHtml(todayKarachi())}" required></div>
-      <div class="field"><label for="revision-basic">Basic salary (PKR) <span class="req">*</span></label><input class="input input-num" id="revision-basic" name="basic_salary" type="number" step="0.01" min="0.01" required></div>
-      <div class="field span-2"><label for="revision-reason">Revision reason</label><input class="input" id="revision-reason" name="revision_reason" placeholder="Annual review, promotion, joining salary"></div>
+      <div class="field"><label for="revision-from">Effective from <span class="req">*</span></label><input class="input" id="revision-from" name="effective_from" type="date" value="${escapeHtml(editing ? revision.effective_from : todayKarachi())}" required></div>
+      <div class="field"><label for="revision-basic">Basic salary (PKR) <span class="req">*</span></label><input class="input input-num" id="revision-basic" name="basic_salary" type="number" step="0.01" min="0.01" value="${editing ? escapeHtml(String(revision.basic_salary ?? '')) : ''}" required></div>
+      <div class="field span-2"><label for="revision-reason">Revision reason</label><input class="input" id="revision-reason" name="revision_reason" value="${editing ? escapeHtml(String(revision.revision_reason ?? '')) : ''}" placeholder="Annual review, promotion, joining salary"></div>
     </div>
     <div>
       <h3 class="subsection-title">Salary components</h3>
-      ${activeComponents.length ? `
+      ${formComponents.length ? `
         <div class="table-wrap">
           <table class="data">
             <thead><tr><th>Component</th><th class="num">Rate or amount</th><th class="num">Computed amount</th></tr></thead>
@@ -391,13 +438,15 @@ function salaryRevisionModal(ctx, employee, components, reload) {
       <div class="summary-item"><div class="summary-label">Total deductions</div><div class="summary-value" id="preview-deductions">PKR 0.00</div></div>
       <div class="summary-item"><div class="summary-label">Net before advances</div><div class="summary-value" id="preview-net">PKR 0.00</div></div>
     </div>
-    <p class="hint">Saving closes any earlier revision that overlaps this effective date. Revisions used by finalized payroll are never edited.</p>`;
+    <p class="hint">${editing
+      ? 'Saving updates this revision and closes any earlier revision that overlaps the new date. Calculated periods are recalculated. Finalized or closed payroll is never changed.'
+      : 'Saving closes any earlier revision that overlaps this effective date. Revisions used by finalized payroll are never edited.'}</p>`;
 
   openModal({
-    title: 'Add salary revision',
+    title: editing ? 'Edit salary revision' : 'Add salary revision',
     size: 'wide',
     body,
-    submitLabel: 'Save revision',
+    submitLabel: editing ? 'Save changes' : 'Save revision',
     onMount: (dialog) => {
       const basicInput = dialog.querySelector('#revision-basic');
       const updatePreview = () => {
@@ -407,7 +456,7 @@ function salaryRevisionModal(ctx, employee, components, reload) {
           const value = input.value === '' ? null : Number(input.value);
           inputs[input.dataset.component] = input.dataset.kind === 'percentage' ? { percentage_rate: value } : { amount: value };
         }
-        const preview = buildSalaryPreview(basic, activeComponents, inputs);
+        const preview = buildSalaryPreview(basic, formComponents, inputs);
         for (const row of preview.rows) {
           const node = dialog.querySelector(`[data-preview="${row.component_id}"]`);
           if (node) node.textContent = money(row.amount, { currency: false });
@@ -424,7 +473,7 @@ function salaryRevisionModal(ctx, employee, components, reload) {
       if (!form.get('effective_from')) throw new Error('Choose the effective from date.');
       if (!Number.isFinite(basic) || basic <= 0) throw new Error('Basic salary must be greater than zero.');
       const lines = [];
-      for (const component of activeComponents) {
+      for (const component of formComponents) {
         const input = dialog.querySelector(`[data-component="${component.id}"]`);
         const value = input.value === '' ? null : Number(input.value);
         if (value !== null && (!Number.isFinite(value) || value < 0)) throw new Error(`Enter a valid value for ${component.name}.`);
@@ -434,14 +483,18 @@ function salaryRevisionModal(ctx, employee, components, reload) {
           ? { component_id: component.id, percentage_rate: value }
           : { component_id: component.id, amount: value });
       }
-      await rpc('set_salary_revision', {
-        p_employee_id: employee.id,
+      const payload = {
         p_effective_from: form.get('effective_from'),
         p_basic_salary: basic,
         p_lines: lines,
         p_reason: String(form.get('revision_reason') || '').trim() || null,
-      });
-      toast('Salary revision added.', 'success');
+      };
+      if (editing) {
+        await rpc('update_salary_revision', { p_revision_id: revision.id, ...payload });
+      } else {
+        await rpc('set_salary_revision', { p_employee_id: employee.id, ...payload });
+      }
+      toast(editing ? 'Salary revision updated.' : 'Salary revision added.', 'success');
       reload();
       return true;
     },
@@ -467,6 +520,7 @@ export async function renderEmployeeDetail(container, params, query, ctx) {
   const canSensitive = ctx.access.can('employees.sensitive.view');
   const canBank = ctx.access.can('employees.bank.view');
   const canSalary = ctx.access.can('payroll.salary.view');
+  const canSalaryManage = ctx.access.can('payroll.salary.manage');
   const canSlips = ctx.access.can('payroll.slips.view');
   const canAnyPayroll = ctx.access.canAny('payroll.salary.view', 'payroll.pay', 'payroll.slips.view', 'payroll.reports.view');
 
@@ -491,13 +545,17 @@ export async function renderEmployeeDetail(container, params, query, ctx) {
       ? safe(fetchRows('employee_advances', { select: 'id, advance_no, advance_date, amount, status, advance_allocations(amount, status, allocation_type)', orderBy: 'advance_date', ascending: false, filters: { employee_id: employee.id } }))
       : Promise.resolve([]),
     canAnyPayroll
-      ? safe(fetchRows('salary_items', { select: 'id, period_id, net_payable, total_paid, payment_status, flags, salary_periods(period_code, name, status)', filters: { employee_id: employee.id } }))
+      ? safe(fetchRows('salary_items', { select: 'id, period_id, salary_history_id, net_payable, total_paid, payment_status, flags, salary_periods(period_code, name, status)', filters: { employee_id: employee.id } }))
       : Promise.resolve([]),
   ]);
   const identityRow = Array.isArray(identity) ? null : identity;
   const bankRow = Array.isArray(bank) ? null : bank;
   const sortedRevisions = Array.isArray(revisions) ? [...revisions].sort((a, b) => String(b.effective_from).localeCompare(String(a.effective_from))) : [];
   const sortedItems = (Array.isArray(items) ? [...items] : []).sort((a, b) => String(b.salary_periods?.period_code || '').localeCompare(String(a.salary_periods?.period_code || '')));
+  const lockedRevisions = new Set((Array.isArray(items) ? items : [])
+    .filter((item) => ['finalized', 'closed'].includes(item.salary_periods?.status))
+    .map((item) => item.salary_history_id)
+    .filter(Boolean));
 
   const tab = ['overview', 'salary', 'advances', 'payroll'].includes(query.tab) ? query.tab : 'overview';
   const tabs = [
@@ -550,7 +608,7 @@ export async function renderEmployeeDetail(container, params, query, ctx) {
         <h2 class="section-title" style="margin-bottom:3px">Salary history</h2>
         <p class="small muted">Payroll uses the revision effective on the period end date. Later revisions never rewrite earlier months.</p>
       </div>
-      ${canManage ? '<button type="button" class="btn btn-primary" id="add-revision">Add salary revision</button>' : ''}
+      ${canSalaryManage ? '<button type="button" class="btn btn-primary" id="add-revision">Add salary revision</button>' : ''}
     </div>
     ${currentRevision ? (() => {
     const totals = revisionTotals(currentRevision);
@@ -577,9 +635,12 @@ export async function renderEmployeeDetail(container, params, query, ctx) {
               </div>
               ${revision.revision_reason ? `<p class="small muted" style="margin-top:6px">${escapeHtml(revision.revision_reason)}</p>` : ''}
               <div class="timeline-lines">${totals.lines.map((line) => `<span class="flag">${escapeHtml(line.component_name_snapshot)}: ${escapeHtml(money(line.amount, { currency: false }))}</span>`).join('')}</div>
+              ${canSalaryManage ? (lockedRevisions.has(revision.id)
+    ? '<p class="hint" style="margin-top:8px">Locked: used by a finalized payroll.</p>'
+    : `<div style="margin-top:8px"><button type="button" class="btn btn-sm" data-edit-revision="${escapeHtml(revision.id)}">Edit revision</button></div>`) : ''}
             </div>
           </article>`;
-  }).join('')}</div>` : emptyState('No salary revision yet', 'Add the effective-dated basic salary and components for this employee.', canManage ? '<button type="button" class="btn btn-primary" id="add-revision-empty">Add salary revision</button>' : '')}
+  }).join('')}</div>` : emptyState('No salary revision yet', 'Add the effective-dated basic salary and components for this employee.', canSalaryManage ? '<button type="button" class="btn btn-primary" id="add-revision-empty">Add salary revision</button>' : '')}
     </section>` : emptyState('Salary data is restricted', 'Your role cannot view salary revisions.');
 
   const advancesHtml = `
@@ -646,6 +707,7 @@ export async function renderEmployeeDetail(container, params, query, ctx) {
         ${canManage ? `<a class="btn" href="#/employees/${escapeHtml(employee.id)}/edit">Edit profile</a>` : ''}
         ${canManage ? `<button type="button" class="btn" id="change-status">Change status</button>` : ''}
         ${ctx.access.can('payroll.advances.manage') ? `<a class="btn btn-primary" href="#/advances?new=1&employee=${escapeHtml(employee.id)}">Record advance</a>` : ''}
+        ${canManage ? `<button type="button" class="btn btn-danger" id="delete-employee">Delete employee</button>` : ''}
       </div>
     </div>
     <nav class="tabs" aria-label="Employee sections">
@@ -656,10 +718,17 @@ export async function renderEmployeeDetail(container, params, query, ctx) {
   const reload = () => ctx.reload();
   if (canManage) {
     container.querySelector('#change-status')?.addEventListener('click', () => changeStatusModal(ctx, employee, reload));
+    container.querySelector('#delete-employee')?.addEventListener('click', () => deleteEmployee(employee));
   }
-  if (canSalary && canManage) {
+  if (canSalary && canSalaryManage) {
     const openSalary = () => salaryRevisionModal(ctx, employee, components, reload);
     container.querySelector('#add-revision')?.addEventListener('click', openSalary);
     container.querySelector('#add-revision-empty')?.addEventListener('click', openSalary);
+    container.querySelectorAll('[data-edit-revision]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const revision = sortedRevisions.find((item) => item.id === button.dataset.editRevision);
+        if (revision) salaryRevisionModal(ctx, employee, components, reload, revision);
+      });
+    });
   }
 }
